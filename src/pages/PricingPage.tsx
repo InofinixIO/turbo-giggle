@@ -854,7 +854,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     if (plan.slug === 'free') {
       features.push('Email & WhatsApp campaigns', 'Shared WhatsApp inbox', '1 signup form');
     } else if (plan.slug === 'starter') {
-      features.push('Custom tracking domain', 'Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
+      features.push('Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
     } else if (plan.slug === 'growth') {
       features.push('Custom tracking domain', 'Everything in Starter', '5 cross-channel workflows', '10 drip sequences, 5 chatbots', 'Commerce: products, inventory, orders', 'API access');
     } else if (plan.slug === 'pro') {
@@ -1979,7 +1979,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
                 <td className="py-3 px-5 font-medium text-zinc-800">Custom tracking domain</td>
                 <td className="py-3 px-3 text-center text-zinc-400">—</td>
-                <td className="py-3 px-3 text-center"><Check className="w-4 h-4 text-violet-700 mx-auto stroke-[2.5]" /></td>
+                <td className="py-3 px-3 text-center text-zinc-400">—</td>
                 <td className="py-3 px-3 text-center bg-violet-50/20"><Check className="w-4 h-4 text-violet-700 mx-auto stroke-[2.5]" /></td>
                 <td className="py-3 px-3 text-center"><Check className="w-4 h-4 text-violet-700 mx-auto stroke-[2.5]" /></td>
                 <td className="py-3 px-3 text-center"><Check className="w-4 h-4 text-violet-700 mx-auto stroke-[2.5]" /></td>
