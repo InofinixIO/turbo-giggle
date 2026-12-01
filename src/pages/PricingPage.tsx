@@ -848,7 +848,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
       return null;
     };
 
-    const mailboxFeature = formatCountFeature(plan.limits.sender_emails, 'mailbox', 'mailboxes');
+    const mailboxFeature = formatCountFeature(plan.limits.sender_emails, 'Mailbox', 'Mailboxes');
     if (mailboxFeature) features.push(mailboxFeature);
 
     if (plan.slug === 'free') {
