@@ -85,12 +85,14 @@ interface ApiPlanPricingTier {
 interface ApiPlanDto {
   name: string;
   slug: PlanId;
+  visible?: boolean;
   description: string;
   is_custom: boolean;
   limits: {
     users: number | string;
     contacts: number | string;
     domains: number | string;
+    sender_emails?: number | string;
   };
   allowances: {
     emails_per_month: number | string;
@@ -172,98 +174,103 @@ const INITIAL_INR_DATA: ApiPricingResponse = {
     {
       name: "Free",
       slug: "free",
+      visible: true,
       description: "Try for free. No credit card required",
       is_custom: false,
-      limits: { users: 1, contacts: 500, domains: "Shared only" },
+      limits: { users: 1, contacts: 500, domains: 1, sender_emails: 1 },
       allowances: {
         emails_per_month: 500,
         whatsapp_included: {
           type: "credit",
-          amount: 50.0,
+          amount: 50,
           currency: "INR",
           is_one_time: true,
           validity_days: 90,
-          description: "Free WhatsApp ₹50 credit  "
+          description: "Free WhatsApp ₹50 credit"
         }
       },
       pricing: {
         monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "₹0/month" },
         quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "₹0/quarter (₹0/mo)" },
-        yearly: { payable: 360, effective_monthly: 30, discount_percentage: 10, billing_months: 12, formatted: "₹360/year (₹30/mo)" }
+        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "₹0/year (₹0/mo)" }
       }
     },
     {
       name: "Starter",
       slug: "starter",
+      visible: true,
       description: "Start your journey",
       is_custom: false,
-      limits: { users: 1, contacts: 2500, domains: 1 },
+      limits: { users: 1, contacts: 2500, domains: 1, sender_emails: 2 },
       allowances: {
         emails_per_month: 1000,
         whatsapp_included: {
           type: "credit",
-          amount: 100.0,
+          amount: 100,
           currency: "INR",
           is_one_time: false,
-          description: "₹100 credit"
+          description: "Free WhatsApp ₹100 credit"
         }
       },
       pricing: {
         monthly: { payable: 1499, effective_monthly: 1499, discount_percentage: 0, formatted: "₹1,499/month" },
         quarterly: { payable: 4272, effective_monthly: 1424, discount_percentage: 5, billing_months: 3, formatted: "₹4,272/quarter (₹1,424/mo)" },
-        yearly: { payable: 16189.2, effective_monthly: 1349.1, discount_percentage: 10, billing_months: 12, formatted: "₹16,189/year (₹1,349/mo)" }
+        yearly: { payable: 16188, effective_monthly: 1349, discount_percentage: 10, billing_months: 12, formatted: "₹16,188/year (₹1,349/mo)" }
       }
     },
     {
       name: "Growth",
       slug: "growth",
+      visible: true,
       description: "Boost your business",
       is_custom: false,
-      limits: { users: 2, contacts: 10000, domains: 3 },
+      limits: { users: 2, contacts: 10000, domains: 3, sender_emails: 5 },
       allowances: {
         emails_per_month: 15000,
         whatsapp_included: {
-          type: "messages",
-          count: 500,
-          destination: "+91 (India recipients only)",
+          type: "credit",
+          amount: 500,
+          currency: "INR",
           is_one_time: false,
-          description: "Free WhatsApp 500 messages"
+          description: "Free WhatsApp ₹500 credit"
         }
       },
       pricing: {
-        monthly: { payable: 3999, effective_monthly: 3999, discount_percentage: 0, formatted: "₹3999/month" },
+        monthly: { payable: 3999, effective_monthly: 3999, discount_percentage: 0, formatted: "₹3,999/month" },
         quarterly: { payable: 11397, effective_monthly: 3799, discount_percentage: 5, billing_months: 3, formatted: "₹11,397/quarter (₹3,799/mo)" },
-        yearly: { payable: 43189.2, effective_monthly: 3599.1, discount_percentage: 10, billing_months: 12, formatted: "₹43,189/year (₹3,599/mo)" }
+        yearly: { payable: 43188, effective_monthly: 3599, discount_percentage: 10, billing_months: 12, formatted: "₹43,188/year (₹3,599/mo)" }
       }
     },
     {
       name: "Pro",
       slug: "pro",
+      visible: true,
       description: "Grow your business",
       is_custom: false,
-      limits: { users: 4, contacts: 50000, domains: 10 },
+      limits: { users: 4, contacts: 50000, domains: 10, sender_emails: 15 },
       allowances: {
         emails_per_month: 50000,
         whatsapp_included: {
-          type: "messages",
-          count: 1000,
-          destination: "+91 (India recipients only)",
+          type: "credit",
+          amount: 1000,
+          currency: "INR",
           is_one_time: false,
-          description: "Free WhatsApp 1,000 messages"
+          description: "Free WhatsApp ₹1,000 credit"
         }
       },
       pricing: {
         monthly: { payable: 7999, effective_monthly: 7999, discount_percentage: 0, formatted: "₹7,999/month" },
         quarterly: { payable: 22797, effective_monthly: 7599, discount_percentage: 5, billing_months: 3, formatted: "₹22,797/quarter (₹7,599/mo)" },
-        yearly: { payable: 86389.2, effective_monthly: 7199.1, discount_percentage: 10, billing_months: 12, formatted: "₹86,389/year (₹7,199/mo)" }
+        yearly: { payable: 86388, effective_monthly: 7199, discount_percentage: 10, billing_months: 12, formatted: "₹86,388/year (₹7,199/mo)" }
       }
     },
     {
       name: "Enterprise",
       slug: "enterprise",
+      visible: true,
       description: "High volume, custom terms",
       is_custom: true,
-      limits: { users: "unlimited", contacts: "custom", domains: "unlimited" },
+      limits: { users: "unlimited", contacts: "custom", domains: "unlimited", sender_emails: "unlimited" },
       allowances: {
         emails_per_month: "custom",
         whatsapp_included: {
@@ -624,30 +631,30 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               : null;
 
           if (data && data.plans && Array.isArray(data.plans)) {
-            // Apply plan specifications: team members and sending domains
-            const freePlan = data.plans.find(p => p.slug === 'free');
-            if (freePlan) {
-              freePlan.limits.domains = 'Shared only';
-            }
-            const starterPlan = data.plans.find(p => p.slug === 'starter');
-            if (starterPlan) {
-              starterPlan.limits.domains = 1;
-            }
-            const growthPlan = data.plans.find(p => p.slug === 'growth');
-            if (growthPlan) {
-              growthPlan.limits.users = 2;
-              growthPlan.limits.domains = 3;
-            }
-            const proPlan = data.plans.find(p => p.slug === 'pro');
-            if (proPlan) {
-              proPlan.limits.users = 4;
-              proPlan.limits.domains = 10;
-            }
-            const enterprisePlan = data.plans.find(p => p.slug === 'enterprise');
-            if (enterprisePlan) {
-              enterprisePlan.limits.users = 'unlimited';
-              enterprisePlan.limits.domains = 'unlimited';
-            }
+            // Commented out hardcoded plan limit overrides so API plan limits are used dynamically:
+            // const freePlan = data.plans.find(p => p.slug === 'free');
+            // if (freePlan) {
+            //   freePlan.limits.domains = 'Shared only';
+            // }
+            // const starterPlan = data.plans.find(p => p.slug === 'starter');
+            // if (starterPlan) {
+            //   starterPlan.limits.domains = 1;
+            // }
+            // const growthPlan = data.plans.find(p => p.slug === 'growth');
+            // if (growthPlan) {
+            //   growthPlan.limits.users = 2;
+            //   growthPlan.limits.domains = 3;
+            // }
+            // const proPlan = data.plans.find(p => p.slug === 'pro');
+            // if (proPlan) {
+            //   proPlan.limits.users = 4;
+            //   proPlan.limits.domains = 10;
+            // }
+            // const enterprisePlan = data.plans.find(p => p.slug === 'enterprise');
+            // if (enterprisePlan) {
+            //   enterprisePlan.limits.users = 'unlimited';
+            //   enterprisePlan.limits.domains = 'unlimited';
+            // }
 
             // Apply WhatsApp pricing for INR: Marketing 0.98 INR, Utility/Authentication/Service 0.15 INR
             if (data.currency === 'INR' || currency === 'INR') {
@@ -746,6 +753,18 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
 
   const num = (n: number) => n.toLocaleString(currency === 'USD' || apiData.currency === 'USD' ? 'en-US' : 'en-IN');
 
+  const visiblePlans = useMemo(
+    () => apiData.plans.filter((p) => p.visible !== false),
+    [apiData.plans]
+  );
+
+  const formatLimitValue = (value: number | string | undefined, fallback = '—'): string => {
+    if (value === undefined || value === null || value === '') return fallback;
+    if (typeof value === 'number') return num(value);
+    const str = String(value);
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
   const getPlanBySlug = (slug: PlanId) => {
     return apiData.plans.find(p => p.slug.toLowerCase() === slug.toLowerCase());
   };
@@ -818,19 +837,28 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     if (typeof plan.limits.users === 'number') {
       features.push(`${plan.limits.users} Team Member${plan.limits.users > 1 ? 's' : ''}`);
     } else {
-      features.push('Unlimited Team Members');
+      features.push(`${formatLimitValue(plan.limits.users, 'Unlimited')} Team Members`);
     }
 
+    const formatCountFeature = (val: number | string | undefined, singular: string, plural: string) => {
+      if (typeof val === 'number') return `${num(val)} ${val === 1 ? singular : plural}`;
+      if (val) return `${formatLimitValue(val)} ${plural}`;
+      return null;
+    };
+
+    const mailboxFeature = formatCountFeature(plan.limits.sender_emails, 'mailbox', 'mailboxes');
+    if (mailboxFeature) features.push(mailboxFeature);
+
     if (plan.slug === 'free') {
-      features.push('Shared domain only', 'Email & WhatsApp campaigns', 'Shared WhatsApp inbox', '1 signup form');
+      features.push('Email & WhatsApp campaigns', 'Shared WhatsApp inbox', '1 signup form');
     } else if (plan.slug === 'starter') {
-      features.push('1 sending domain', 'Custom tracking domain', 'Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
+      features.push('Custom tracking domain', 'Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
     } else if (plan.slug === 'growth') {
-      features.push('3 sending domains', 'Custom tracking domain', 'Everything in Starter', '5 cross-channel workflows', '10 drip sequences, 5 chatbots', 'Commerce: products, inventory, orders', 'API access');
+      features.push('Custom tracking domain', 'Everything in Starter', '5 cross-channel workflows', '10 drip sequences, 5 chatbots', 'Commerce: products, inventory, orders', 'API access');
     } else if (plan.slug === 'pro') {
-      features.push('10 sending domains', 'Custom tracking domain', 'Everything in Growth', 'Ads Manager & lead forms', 'Unlimited workflows & chatbots', 'Priority support');
+      features.push('Custom tracking domain', 'Everything in Growth', 'Ads Manager & lead forms', 'Unlimited workflows & chatbots', 'Priority support');
     } else if (plan.slug === 'enterprise') {
-      features.push('Unlimited sending domains', 'Custom tracking domain', 'Negotiated WhatsApp rates', 'Dedicated account manager', 'Custom onboarding & SLA');
+      features.push('Custom tracking domain', 'Negotiated WhatsApp rates', 'Dedicated account manager', 'Custom onboarding & SLA');
     }
 
     return features;
@@ -998,7 +1026,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     },
     {
       question: 'Why is WhatsApp billed separately?',
-      answer: `WhatsApp messages are charged at official Meta rates (${currency === 'USD' ? `$${waMarketingRate} for Marketing, $${waUtilityRate} for Utility/Auth` : `₹${waMarketingRate} for Marketing, ₹${waUtilityRate} for Utility/Authentication`}). Growth includes ${getPlanBySlug('growth')?.allowances.whatsapp_included.count ?? 500} WhatsApp messages/mo and Pro includes ${getPlanBySlug('pro')?.allowances.whatsapp_included.count ?? 1000} messages/mo. Any extra volume draws transparently from your prepaid wallet.`
+      answer: `WhatsApp messages are charged at official Meta rates (${currency === 'USD' ? `$${waMarketingRate} for Marketing, $${waUtilityRate} for Utility/Auth` : `₹${waMarketingRate} for Marketing, ₹${waUtilityRate} for Utility/Authentication`}). Growth includes ${getPlanBySlug('growth')?.allowances.whatsapp_included.description || 'included WhatsApp allowance'} and Pro includes ${getPlanBySlug('pro')?.allowances.whatsapp_included.description || 'included WhatsApp allowance'}. Any extra volume draws transparently from your prepaid wallet.`
     },
     {
       question: 'How do the quarterly and yearly discounts work?',
@@ -1264,7 +1292,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
       {/* Plans Section */}
       <section id="plans" className="scroll-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 items-stretch">
-          {apiData.plans.map((plan) => {
+          {visiblePlans.map((plan) => {
             const isFeatured = plan.slug === 'growth';
             const isSelected = selectedPlan === plan.slug;
             const isHighlighted = highlightedPlan === plan.slug;
@@ -1287,19 +1315,25 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 }`}
               >
                 {/* Top Badges */}
-                <div className="absolute -top-3 left-6 right-6 flex items-center justify-between pointer-events-none">
-                  {isFeatured ? (
-                    <div className="bg-violet-700 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
-                      Most popular
-                    </div>
-                  ) : <div />}
-                  {isSelected && (
-                    <div className="bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm flex items-center gap-1">
-                      <Check className="w-3 h-3 stroke-[3]" />
-                      <span>Selected</span>
-                    </div>
-                  )}
-                </div>
+                {(isFeatured || isSelected) && (
+                  <div
+                    className={`absolute -top-3 left-2.5 right-2.5 flex items-center gap-2 pointer-events-none ${
+                      isFeatured && isSelected ? 'justify-between' : 'justify-center'
+                    }`}
+                  >
+                    {isFeatured && (
+                      <div className="bg-violet-700 text-white text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap shrink-0">
+                        Most popular
+                      </div>
+                    )}
+                    {isSelected && (
+                      <div className="bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 whitespace-nowrap shrink-0">
+                        <Check className="w-3 h-3 stroke-[3]" />
+                        <span>Selected</span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-4">
                   {/* Card Header & Share Plan Link */}
@@ -1837,7 +1871,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               <tr className="border-b border-zinc-200 bg-zinc-50/50">
                 <th scope="col" className="text-left py-4 px-5 font-semibold text-zinc-500 w-[28%]">Feature</th>
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => {
-                  const pName = pKey.charAt(0).toUpperCase() + pKey.slice(1);
+                  const pName = getPlanBySlug(pKey)?.name || (pKey.charAt(0).toUpperCase() + pKey.slice(1));
                   const isSel = selectedPlan === pKey;
                   return (
                     <th 
@@ -1875,58 +1909,56 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               </tr>
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
                 <td className="py-3 px-5 font-medium text-zinc-800">Effective Monthly Price</td>
-                <td className="py-3 px-3 text-center font-bold text-zinc-900">
-                  <AnimatedPrice value={getPlanPricing('free').price} />
-                </td>
-                <td className="py-3 px-3 text-center font-bold text-zinc-900">
-                  <AnimatedPrice value={getPlanPricing('starter').price} />
-                </td>
-                <td className="py-3 px-3 text-center font-bold text-violet-700 bg-violet-50/20">
-                  <AnimatedPrice value={getPlanPricing('growth').price} />
-                </td>
-                <td className="py-3 px-3 text-center font-bold text-zinc-900">
-                  <AnimatedPrice value={getPlanPricing('pro').price} />
-                </td>
-                <td className="py-3 px-3 text-center font-bold text-zinc-900">
-                  <AnimatedPrice value={getPlanPricing('enterprise').price} />
-                </td>
+                {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
+                  <td
+                    key={pKey}
+                    className={`py-3 px-3 text-center font-bold ${
+                      pKey === 'growth' ? 'text-violet-700 bg-violet-50/20' : 'text-zinc-900'
+                    }`}
+                  >
+                    <AnimatedPrice value={getPlanPricing(pKey).price} />
+                  </td>
+                ))}
               </tr>
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
                 <td className="py-3 px-5 font-medium text-zinc-800">Contacts</td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {typeof getPlanBySlug('free')?.limits.contacts === 'number' ? num(getPlanBySlug('free')!.limits.contacts as number) : (getPlanBySlug('free')?.limits.contacts || '500')}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {typeof getPlanBySlug('starter')?.limits.contacts === 'number' ? num(getPlanBySlug('starter')!.limits.contacts as number) : (getPlanBySlug('starter')?.limits.contacts || '2,500')}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-800 font-semibold bg-violet-50/20">
-                  {typeof getPlanBySlug('growth')?.limits.contacts === 'number' ? num(getPlanBySlug('growth')!.limits.contacts as number) : (getPlanBySlug('growth')?.limits.contacts || '10,000')}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {typeof getPlanBySlug('pro')?.limits.contacts === 'number' ? num(getPlanBySlug('pro')!.limits.contacts as number) : (getPlanBySlug('pro')?.limits.contacts || '50,000')}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('enterprise')?.limits.contacts ? String(getPlanBySlug('enterprise')!.limits.contacts).charAt(0).toUpperCase() + String(getPlanBySlug('enterprise')!.limits.contacts).slice(1) : 'Custom'}
-                </td>
+                {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
+                  <td
+                    key={pKey}
+                    className={`py-3 px-3 text-center ${
+                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                    }`}
+                  >
+                    {formatLimitValue(getPlanBySlug(pKey)?.limits.contacts)}
+                  </td>
+                ))}
               </tr>
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
                 <td className="py-3 px-5 font-medium text-zinc-800">Team Members</td>
-                <td className="py-3 px-3 text-center text-zinc-600">{getPlanBySlug('free')?.limits.users ?? 1}</td>
-                <td className="py-3 px-3 text-center text-zinc-600">{getPlanBySlug('starter')?.limits.users ?? 1}</td>
-                <td className="py-3 px-3 text-center text-zinc-800 font-semibold bg-violet-50/20">{getPlanBySlug('growth')?.limits.users ?? 2}</td>
-                <td className="py-3 px-3 text-center text-zinc-600">{getPlanBySlug('pro')?.limits.users ?? 4}</td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('enterprise')?.limits.users ? String(getPlanBySlug('enterprise')!.limits.users).charAt(0).toUpperCase() + String(getPlanBySlug('enterprise')!.limits.users).slice(1) : 'Unlimited'}
-                </td>
+                {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
+                  <td
+                    key={pKey}
+                    className={`py-3 px-3 text-center ${
+                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                    }`}
+                  >
+                    {formatLimitValue(getPlanBySlug(pKey)?.limits.users)}
+                  </td>
+                ))}
               </tr>
-              {/* Sending domains */}
+              {/* Mailboxes */}
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
-                <td className="py-3 px-5 font-medium text-zinc-800">Sending domains</td>
-                <td className="py-3 px-3 text-center text-zinc-600">Shared domain only</td>
-                <td className="py-3 px-3 text-center text-zinc-600">1</td>
-                <td className="py-3 px-3 text-center text-zinc-800 font-semibold bg-violet-50/20">3</td>
-                <td className="py-3 px-3 text-center text-zinc-600">10</td>
-                <td className="py-3 px-3 text-center text-zinc-600">Unlimited</td>
+                <td className="py-3 px-5 font-medium text-zinc-800">Mailboxes</td>
+                {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
+                  <td
+                    key={pKey}
+                    className={`py-3 px-3 text-center ${
+                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                    }`}
+                  >
+                    {formatLimitValue(getPlanBySlug(pKey)?.limits.sender_emails)}
+                  </td>
+                ))}
               </tr>
               {/* Custom tracking domain */}
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
@@ -1957,39 +1989,29 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               </tr>
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
                 <td className="py-3 px-5 font-medium text-zinc-800">Emails included every month</td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {typeof getPlanBySlug('free')?.allowances.emails_per_month === 'number' ? num(getPlanBySlug('free')!.allowances.emails_per_month as number) : '500'}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {typeof getPlanBySlug('starter')?.allowances.emails_per_month === 'number' ? num(getPlanBySlug('starter')!.allowances.emails_per_month as number) : '1,000'}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-800 font-semibold bg-violet-50/20">
-                  {typeof getPlanBySlug('growth')?.allowances.emails_per_month === 'number' ? num(getPlanBySlug('growth')!.allowances.emails_per_month as number) : '15,000'}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {typeof getPlanBySlug('pro')?.allowances.emails_per_month === 'number' ? num(getPlanBySlug('pro')!.allowances.emails_per_month as number) : '50,000'}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('enterprise')?.allowances.emails_per_month ? String(getPlanBySlug('enterprise')!.allowances.emails_per_month).charAt(0).toUpperCase() + String(getPlanBySlug('enterprise')!.allowances.emails_per_month).slice(1) : 'Custom'}
-                </td>
+                {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
+                  <td
+                    key={pKey}
+                    className={`py-3 px-3 text-center ${
+                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                    }`}
+                  >
+                    {formatLimitValue(getPlanBySlug(pKey)?.allowances.emails_per_month)}
+                  </td>
+                ))}
               </tr>
               <tr className="border-b border-zinc-100 hover:bg-zinc-50/50">
                 <td className="py-3 px-5 font-medium text-zinc-800">WhatsApp included</td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('free')?.allowances.whatsapp_included.description || (currency === 'USD' ? '$1 on sign-up' : '₹50 on sign-up')}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('starter')?.allowances.whatsapp_included.description || (currency === 'USD' ? '$2/month' : '₹100/month')}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-800 font-semibold bg-violet-50/20">
-                  {getPlanBySlug('growth')?.allowances.whatsapp_included.description || '500 messages/mo'}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('pro')?.allowances.whatsapp_included.description || '1,000 messages/mo'}
-                </td>
-                <td className="py-3 px-3 text-center text-zinc-600">
-                  {getPlanBySlug('enterprise')?.allowances.whatsapp_included.description || 'Custom per contract'}
-                </td>
+                {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
+                  <td
+                    key={pKey}
+                    className={`py-3 px-3 text-center ${
+                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                    }`}
+                  >
+                    {getPlanBySlug(pKey)?.allowances.whatsapp_included.description || '—'}
+                  </td>
+                ))}
               </tr>
             </tbody>
 
@@ -2303,7 +2325,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               Start free, upgrade when you grow
             </h2>
             <p className="text-base text-zinc-300 leading-relaxed">
-              500 contacts, 500 emails a month and a WhatsApp inbox at no cost.
+              {/* 500 contacts, 500 emails a month and a WhatsApp inbox at no cost. */}
+              {formatLimitValue(getPlanBySlug('free')?.limits.contacts)} contacts, {formatLimitValue(getPlanBySlug('free')?.allowances.emails_per_month)} emails a month and a WhatsApp inbox at no cost.
             </p>
           </div>
 
