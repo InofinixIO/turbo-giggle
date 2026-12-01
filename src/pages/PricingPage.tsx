@@ -289,18 +289,20 @@ const INITIAL_INR_DATA: ApiPricingResponse = {
     { credits: 500000, price: 30000.0, currency: "INR", formatted_price: "₹30,000", validity_months: 12 }
   ],
   addons: [
-    { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 300.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹300" },
+    // { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 300.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹300" },
     // { addon_key: "EXTRA_CONTACTS_10K", name: "Extra 10,000 Contacts", description: "Increase workspace contact limit by 10,000", price: 500.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹500" },
-    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 300.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹300" },
-    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 999.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "₹999" },
-    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 4000.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹4,000" },
-    { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.1, currency: "INR", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "₹0.10" }
+    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 200, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹200" },
+    { addon_key: "SENDING_EMAIL", name: "Additional Sending Emails", description: "Add 1 additional sender email address", price: 150, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹150" },
+    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 999, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "₹999" },
+    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 4000, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹4,000" }
+    // { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.1, currency: "INR", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "₹0.10" }
   ],
   whatsapp_rate_card: [
-    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.98, currency: "INR", description: "WhatsApp Marketing conversation" },
-    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message" },
-    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Authentication OTP" },
-    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service  replies (after 1,000 free a month)" }
+    { feature_type: "WHATSAPP_INCLUDED_MESSAGES", category: "included_messages", rate_per_message: 1, currency: "INR", description: "WhatsApp Included Messages (India recipients only)" },
+    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.98, currency: "INR", description: "WhatsApp Marketing conversation (1 credit per conversation)" },
+    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Authentication OTP (1 credit per OTP)" },
+    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service/Inbound conversation" },
+    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message (1 credit per message)" }
   ],
   rules: {
     free_service_messages_monthly: 1000,
@@ -656,41 +658,41 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
             //   enterprisePlan.limits.domains = 'unlimited';
             // }
 
-            // Apply WhatsApp pricing for INR: Marketing 0.98 INR, Utility/Authentication/Service 0.15 INR
-            if (data.currency === 'INR' || currency === 'INR') {
-              if (data.whatsapp_rate_card && Array.isArray(data.whatsapp_rate_card)) {
-                data.whatsapp_rate_card = data.whatsapp_rate_card.map(rate => {
-                  if (rate.category === 'marketing' || rate.feature_type === 'WHATSAPP_MARKETING') {
-                    return { ...rate, rate_per_message: 0.98, currency: 'INR' };
-                  }
-                  return { ...rate, rate_per_message: 0.15, currency: 'INR' };
-                });
-              }
-            }
+            // Commented out hardcoded INR WhatsApp rate overrides so API whatsapp_rate_card values are used directly:
+            // if (data.currency === 'INR' || currency === 'INR') {
+            //   if (data.whatsapp_rate_card && Array.isArray(data.whatsapp_rate_card)) {
+            //     data.whatsapp_rate_card = data.whatsapp_rate_card.map(rate => {
+            //       if (rate.category === 'marketing' || rate.feature_type === 'WHATSAPP_MARKETING') {
+            //         return { ...rate, rate_per_message: 0.98, currency: 'INR' };
+            //       }
+            //       return { ...rate, rate_per_message: 0.15, currency: 'INR' };
+            //     });
+            //   }
+            // }
 
-            // Ensure Custom Sending Domain addon is present and Extra User is Extra Team Member
-            const extraDomainAddon: ApiAddonDto = {
-              addon_key: "EXTRA_DOMAIN",
-              name: "Custom Sending Domain",
-              description: "Add 1 additional email sending domain with custom DNS & tracking",
-              price: (data.currency === 'USD' || currency === 'USD') ? 5.0 : 300.0,
-              currency: (data.currency === 'USD' || currency === 'USD') ? 'USD' : 'INR',
-              billing_interval: "MONTHLY",
-              unit: "per month",
-              applicable_plan: null,
-              formatted_price: (data.currency === 'USD' || currency === 'USD') ? '$5' : '₹300'
-            };
-            if (data.addons) {
-              if (!data.addons.some(a => a.addon_key === 'EXTRA_DOMAIN')) {
-                data.addons = [extraDomainAddon, ...data.addons];
-              }
-              data.addons = data.addons.map(addon => {
-                if (addon.addon_key === 'EXTRA_USER') {
-                  return { ...addon, name: 'Extra Team Member' };
-                }
-                return addon;
-              });
-            }
+            // Commented out hardcoded addon injection/override so API addons are rendered as-is:
+            // const extraDomainAddon: ApiAddonDto = {
+            //   addon_key: "EXTRA_DOMAIN",
+            //   name: "Custom Sending Domain",
+            //   description: "Add 1 additional email sending domain with custom DNS & tracking",
+            //   price: (data.currency === 'USD' || currency === 'USD') ? 5.0 : 300.0,
+            //   currency: (data.currency === 'USD' || currency === 'USD') ? 'USD' : 'INR',
+            //   billing_interval: "MONTHLY",
+            //   unit: "per month",
+            //   applicable_plan: null,
+            //   formatted_price: (data.currency === 'USD' || currency === 'USD') ? '$5' : '₹300'
+            // };
+            // if (data.addons) {
+            //   if (!data.addons.some(a => a.addon_key === 'EXTRA_DOMAIN')) {
+            //     data.addons = [extraDomainAddon, ...data.addons];
+            //   }
+            //   data.addons = data.addons.map(addon => {
+            //     if (addon.addon_key === 'EXTRA_USER') {
+            //       return { ...addon, name: 'Extra Team Member' };
+            //     }
+            //     return addon;
+            //   });
+            // }
 
             setApiData(data);
             return;
@@ -976,10 +978,22 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
   const incEmails = getIncludedEmails(selectedCalcPlan);
   const billableEmails = Math.max(0, emails - incEmails);
 
-  // Email tier rates
-  const emailTierRate = currency === 'USD'
-    ? (billableEmails <= 10000 ? 0.0020 : billableEmails <= 50000 ? 0.0016 : billableEmails <= 100000 ? 0.0012 : 0.0009)
-    : (billableEmails <= 10000 ? 0.12 : billableEmails <= 50000 ? 0.10 : billableEmails <= 100000 ? 0.08 : 0.06);
+  // Email tier rates derived dynamically from apiData.email_packs
+  // const emailTierRate = currency === 'USD'
+  //   ? (billableEmails <= 10000 ? 0.0020 : billableEmails <= 50000 ? 0.0016 : billableEmails <= 100000 ? 0.0012 : 0.0009)
+  //   : (billableEmails <= 10000 ? 0.12 : billableEmails <= 50000 ? 0.10 : billableEmails <= 100000 ? 0.08 : 0.06);
+  const emailTierRate = useMemo(() => {
+    const sortedPacks = [...apiData.email_packs]
+      .filter((p) => p.credits > 0)
+      .sort((a, b) => a.credits - b.credits);
+    if (sortedPacks.length > 0) {
+      const matchedPack =
+        sortedPacks.find((p) => billableEmails <= p.credits) ??
+        sortedPacks[sortedPacks.length - 1];
+      return matchedPack.price / matchedPack.credits;
+    }
+    return currency === 'USD' ? 0.002 : 0.12;
+  }, [apiData.email_packs, billableEmails, currency]);
 
   const currentPlanPricing = getPlanPricing(selectedCalcPlan);
   const platformCost = currentPlanPricing.effectiveMonthly;
@@ -1466,7 +1480,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 <h3 className="text-lg font-bold text-zinc-900">Email credits</h3>
               </div>
               <p className="text-xs text-zinc-600 leading-relaxed">
-                Every plan includes monthly emails ({num(getIncludedEmails('free'))} Free, {num(getIncludedEmails('starter'))} Starter, {num(getIncludedEmails('growth'))} Growth, {num(getIncludedEmails('pro'))} Pro). Purchased credits remain valid for {apiData.rules.email_pack_validity_months} months.
+                Every plan includes monthly emails ({num(getIncludedEmails('free'))} Free, {num(getIncludedEmails('starter'))} Starter, {num(getIncludedEmails('growth'))} Growth, {num(getIncludedEmails('pro'))} Pro). Purchased credits remain valid for {apiData.email_packs[0]?.validity_months ?? apiData.rules.email_pack_validity_months} months.
               </p>
               
               <div className="overflow-x-auto mt-2">
@@ -1480,13 +1494,13 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                   </thead>
                   <tbody className="divide-y divide-zinc-200/60">
                     {apiData.email_packs.map((pack) => {
-                      const perEmailRate = pack.price / pack.credits;
+                      const perEmailRate = pack.credits > 0 ? pack.price / pack.credits : 0;
                       const formattedRate = currency === 'USD' ? `$${perEmailRate.toFixed(4)}` : `₹${perEmailRate.toFixed(2)}`;
                       return (
                         <tr key={pack.credits}>
                           <td className="py-2.5">{num(pack.credits)}</td>
                           <td className="py-2.5 text-right font-semibold">
-                            <AnimatedPrice value={pack.formatted_price} />
+                            <AnimatedPrice value={pack.formatted_price || money(pack.price)} />
                           </td>
                           <td className="py-2.5 text-right text-zinc-500">
                             <AnimatedPrice value={formattedRate} />
@@ -1521,12 +1535,13 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                   </thead>
                   <tbody className="divide-y divide-zinc-200/60">
                     {apiData.whatsapp_rate_card.map((rate) => {
-                      const label = rate.category.charAt(0).toUpperCase() + rate.category.slice(1);
+                      const rawLabel = rate.category.replace(/_/g, ' ');
+                      const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
                       const displayRate = currency === 'USD' 
                         ? `$${rate.rate_per_message}` 
                         : `₹${rate.rate_per_message.toFixed(2)}`;
                       return (
-                        <tr key={rate.feature_type}>
+                        <tr key={rate.feature_type} title={rate.description}>
                           <td className="py-2.5">{label}</td>
                           <td className="py-2.5 text-right font-semibold">
                             <AnimatedPrice value={displayRate} />
