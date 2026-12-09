@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Check, 
-  ArrowRight, 
-  Mail, 
-  MessageSquare, 
-  Sparkles, 
-  ChevronDown, 
-  ChevronUp, 
-  Zap, 
+import {
+  Check,
+  ArrowRight,
+  Mail,
+  MessageSquare,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  Zap,
   Percent,
   Link as LinkIcon,
   CheckCircle2,
@@ -298,11 +298,10 @@ const INITIAL_INR_DATA: ApiPricingResponse = {
     // { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.1, currency: "INR", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "₹0.10" }
   ],
   whatsapp_rate_card: [
-    { feature_type: "WHATSAPP_INCLUDED_MESSAGES", category: "included_messages", rate_per_message: 1, currency: "INR", description: "WhatsApp Included Messages (India recipients only)" },
     { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.98, currency: "INR", description: "WhatsApp Marketing conversation (1 credit per conversation)" },
+    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message (1 credit per message)" },
     { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Authentication OTP (1 credit per OTP)" },
-    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service/Inbound conversation" },
-    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message (1 credit per message)" }
+    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service/Inbound conversation" }
   ],
   rules: {
     free_service_messages_monthly: 1000,
@@ -496,7 +495,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
   });
 
   // API State
-  const [apiData, setApiData] = useState<ApiPricingResponse>(() => 
+  const [apiData, setApiData] = useState<ApiPricingResponse>(() =>
     currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA
   );
   const [isLoadingApi, setIsLoadingApi] = useState<boolean>(false);
@@ -544,7 +543,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     const handlePopState = () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        
+
         // 1. Sync Plan
         const planParam = params.get('plan')?.toLowerCase();
         if (planParam && validPlans.includes(planParam as PlanId)) {
@@ -621,7 +620,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     const fetchPricing = async () => {
       setIsLoadingApi(true);
       try {
-        const url = `https://api.sit.onedigilta.in/api/pricing?currency=${currency}`;
+        const url = `https://api.sit.onedigilta.in111/api/pricing?currency=${currency}`;
         const response = await fetch(url, { signal: controller.signal });
         if (response.ok) {
           const rawData = await response.json();
@@ -658,17 +657,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
             //   enterprisePlan.limits.domains = 'unlimited';
             // }
 
-            // Commented out hardcoded INR WhatsApp rate overrides so API whatsapp_rate_card values are used directly:
-            // if (data.currency === 'INR' || currency === 'INR') {
-            //   if (data.whatsapp_rate_card && Array.isArray(data.whatsapp_rate_card)) {
-            //     data.whatsapp_rate_card = data.whatsapp_rate_card.map(rate => {
-            //       if (rate.category === 'marketing' || rate.feature_type === 'WHATSAPP_MARKETING') {
-            //         return { ...rate, rate_per_message: 0.98, currency: 'INR' };
-            //       }
-            //       return { ...rate, rate_per_message: 0.15, currency: 'INR' };
-            //     });
-            //   }
-            // }
+            // Use mock data for whatsapp_rate_card instead of API whatsapp_rate_card
+            data.whatsapp_rate_card =
+              data.currency === 'USD' || currency === 'USD'
+                ? INITIAL_USD_DATA.whatsapp_rate_card
+                : INITIAL_INR_DATA.whatsapp_rate_card;
 
             // Commented out hardcoded addon injection/override so API addons are rendered as-is:
             // const extraDomainAddon: ApiAddonDto = {
@@ -778,10 +771,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
       return { price: 'Custom', unit: 'Volume-based pricing', payable: 0, effectiveMonthly: 0 };
     }
 
-    const tier = billingInterval === 'yearly' 
-      ? plan.pricing.yearly 
-      : billingInterval === 'quarterly' 
-        ? plan.pricing.quarterly 
+    const tier = billingInterval === 'yearly'
+      ? plan.pricing.yearly
+      : billingInterval === 'quarterly'
+        ? plan.pricing.quarterly
         : plan.pricing.monthly;
 
     if (!tier) {
@@ -821,8 +814,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
   // Plan Features List builder
   const getPlanFeatures = (plan: ApiPlanDto): string[] => {
     const features: string[] = [];
-    const emailsCount = typeof plan.allowances.emails_per_month === 'number' 
-      ? `Free ${num(plan.allowances.emails_per_month)} emails included` 
+    const emailsCount = typeof plan.allowances.emails_per_month === 'number'
+      ? `Free ${num(plan.allowances.emails_per_month)} emails included`
       : 'Custom email quota';
     features.push(emailsCount);
 
@@ -1028,8 +1021,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
   const taxAmount = subtotal * taxRate;
   const grandTotal = subtotal + taxAmount;
 
-  const calcEmailRateLabel = billableEmails === 0 
-    ? `within included ${num(incEmails)}` 
+  const calcEmailRateLabel = billableEmails === 0
+    ? `within included ${num(incEmails)}`
     : `${num(billableEmails)} extra at ${moneyDec(emailTierRate)}`;
 
   // FAQs
@@ -1060,8 +1053,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     },
     {
       question: currency === 'INR' ? 'Are prices inclusive of GST?' : 'Are taxes included?',
-      answer: currency === 'INR' 
-        ? 'No. All INR prices are exclusive of 18% GST, which is calculated at checkout.' 
+      answer: currency === 'INR'
+        ? 'No. All INR prices are exclusive of 18% GST, which is calculated at checkout.'
         : 'Prices in USD are exclusive of applicable local jurisdiction taxes, calculated at checkout based on your billing address.'
     }
   ];
@@ -1083,7 +1076,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
 
   return (
     <div className="bg-[#FAFAFB] text-[#18181B] min-h-screen font-sans selection:bg-violet-100 selection:text-violet-900 pt-16">
-      
+
       {/* Sub-navigation bar */}
       <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-[#E4E4E7] shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between text-xs font-medium">
@@ -1105,9 +1098,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               <button
                 type="button"
                 onClick={() => handleSelectCurrency('USD')}
-                className={`relative px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                  currency === 'USD' ? 'text-violet-700' : 'text-zinc-500 hover:text-zinc-800'
-                }`}
+                className={`relative px-2 py-1 rounded-md transition-colors cursor-pointer ${currency === 'USD' ? 'text-violet-700' : 'text-zinc-500 hover:text-zinc-800'
+                  }`}
               >
                 {currency === 'USD' && (
                   <motion.div
@@ -1121,9 +1113,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               <button
                 type="button"
                 onClick={() => handleSelectCurrency('INR')}
-                className={`relative px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                  currency === 'INR' ? 'text-violet-700' : 'text-zinc-500 hover:text-zinc-800'
-                }`}
+                className={`relative px-2 py-1 rounded-md transition-colors cursor-pointer ${currency === 'INR' ? 'text-violet-700' : 'text-zinc-500 hover:text-zinc-800'
+                  }`}
               >
                 {currency === 'INR' && (
                   <motion.div
@@ -1136,7 +1127,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               </button>
             </div>
 
-            <button 
+            <button
               onClick={() => onOpenModal('start-free')}
               className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 bg-violet-700 hover:bg-violet-800 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-xs"
             >
@@ -1165,18 +1156,17 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
 
         {/* Currency & Billing Switchers Container */}
         <div className="flex flex-col sm:flex-row items-center gap-3 mt-4">
-          
+
           {/* Currency Switcher */}
           <div className="flex items-center p-1 bg-zinc-100 border border-zinc-200 rounded-2xl shadow-xs relative">
             <button
               type="button"
               aria-pressed={currency === 'USD'}
               onClick={() => handleSelectCurrency('USD')}
-              className={`relative px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
-                currency === 'USD' 
-                  ? 'text-violet-700' 
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
+              className={`relative px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${currency === 'USD'
+                ? 'text-violet-700'
+                : 'text-zinc-600 hover:text-zinc-900'
+                }`}
             >
               {currency === 'USD' && (
                 <motion.div
@@ -1195,11 +1185,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               type="button"
               aria-pressed={currency === 'INR'}
               onClick={() => handleSelectCurrency('INR')}
-              className={`relative px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
-                currency === 'INR' 
-                  ? 'text-violet-700' 
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
+              className={`relative px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${currency === 'INR'
+                ? 'text-violet-700'
+                : 'text-zinc-600 hover:text-zinc-900'
+                }`}
             >
               {currency === 'INR' && (
                 <motion.div
@@ -1216,9 +1205,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
           </div>
 
           {/* Monthly / Quarterly / Yearly 3-Way Switcher */}
-          <div 
-            role="group" 
-            aria-label="Billing period" 
+          <div
+            role="group"
+            aria-label="Billing period"
             className="flex items-center gap-1 p-1 bg-zinc-100 border border-zinc-200 rounded-2xl shadow-xs relative"
           >
             {/* Monthly */}
@@ -1226,11 +1215,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               type="button"
               aria-pressed={billingInterval === 'monthly'}
               onClick={() => handleSelectBilling('monthly')}
-              className={`relative px-3.5 sm:px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer ${
-                billingInterval === 'monthly' 
-                  ? 'text-zinc-900' 
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
+              className={`relative px-3.5 sm:px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer ${billingInterval === 'monthly'
+                ? 'text-zinc-900'
+                : 'text-zinc-600 hover:text-zinc-900'
+                }`}
             >
               {billingInterval === 'monthly' && (
                 <motion.div
@@ -1247,11 +1235,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               type="button"
               aria-pressed={billingInterval === 'quarterly'}
               onClick={() => handleSelectBilling('quarterly')}
-              className={`relative px-3.5 sm:px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
-                billingInterval === 'quarterly' 
-                  ? 'text-zinc-900' 
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
+              className={`relative px-3.5 sm:px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${billingInterval === 'quarterly'
+                ? 'text-zinc-900'
+                : 'text-zinc-600 hover:text-zinc-900'
+                }`}
             >
               {billingInterval === 'quarterly' && (
                 <motion.div
@@ -1273,11 +1260,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               type="button"
               aria-pressed={billingInterval === 'yearly'}
               onClick={() => handleSelectBilling('yearly')}
-              className={`relative px-3.5 sm:px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
-                billingInterval === 'yearly' 
-                  ? 'text-zinc-900' 
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
+              className={`relative px-3.5 sm:px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${billingInterval === 'yearly'
+                ? 'text-zinc-900'
+                : 'text-zinc-600 hover:text-zinc-900'
+                }`}
             >
               {billingInterval === 'yearly' && (
                 <motion.div
@@ -1314,26 +1300,24 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
             const features = getPlanFeatures(plan);
 
             return (
-              <article 
+              <article
                 id={`plan-${plan.slug}`}
                 key={plan.slug}
                 onClick={() => handleSelectPlan(plan.slug)}
-                className={`relative bg-white rounded-2xl p-6 flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer ${
-                  isSelected 
-                    ? 'ring-4 ring-violet-600 shadow-2xl scale-[1.02] bg-gradient-to-b from-violet-50/20 to-white' 
-                    : isHighlighted 
-                      ? 'ring-4 ring-violet-500 shadow-2xl scale-[1.02]' 
-                      : isFeatured 
-                        ? 'ring-2 ring-violet-400 hover:ring-violet-500 shadow-lg shadow-violet-100/50' 
-                        : 'border border-zinc-200 hover:border-violet-300 hover:shadow-md'
-                }`}
+                className={`relative bg-white rounded-2xl p-6 flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer ${isSelected
+                  ? 'ring-4 ring-violet-600 shadow-2xl scale-[1.02] bg-gradient-to-b from-violet-50/20 to-white'
+                  : isHighlighted
+                    ? 'ring-4 ring-violet-500 shadow-2xl scale-[1.02]'
+                    : isFeatured
+                      ? 'ring-2 ring-violet-400 hover:ring-violet-500 shadow-lg shadow-violet-100/50'
+                      : 'border border-zinc-200 hover:border-violet-300 hover:shadow-md'
+                  }`}
               >
                 {/* Top Badges */}
                 {(isFeatured || isSelected) && (
                   <div
-                    className={`absolute -top-3 left-2.5 right-2.5 flex items-center gap-2 pointer-events-none ${
-                      isFeatured && isSelected ? 'justify-between' : 'justify-center'
-                    }`}
+                    className={`absolute -top-3 left-2.5 right-2.5 flex items-center gap-2 pointer-events-none ${isFeatured && isSelected ? 'justify-between' : 'justify-center'
+                      }`}
                   >
                     {isFeatured && (
                       <div className="bg-violet-700 text-white text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap shrink-0">
@@ -1354,16 +1338,15 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all shrink-0 ${
-                          isSelected ? 'border-violet-700 bg-violet-700' : 'border-zinc-300 bg-white'
-                        }`}>
+                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all shrink-0 ${isSelected ? 'border-violet-700 bg-violet-700' : 'border-zinc-300 bg-white'
+                          }`}>
                           {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                         </div>
                         <h2 className="text-xl font-bold text-zinc-900">{plan.name}</h2>
                       </div>
                       <p className="text-xs text-zinc-600 min-h-[36px] leading-relaxed">{plan.description}</p>
                     </div>
-                    
+
                     {/* Share / Copy Link Button */}
                     <button
                       type="button"
@@ -1407,14 +1390,13 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                         handleSelectPlan(plan.slug);
                       }
                     }}
-                    className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      isSelected 
-                        ? 'bg-violet-700 hover:bg-violet-800 text-white shadow-md shadow-violet-200' 
-                        : 'bg-zinc-50 hover:bg-violet-50 text-zinc-800 hover:text-violet-700 border border-zinc-200 hover:border-violet-300'
-                    }`}
+                    className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 ${isSelected
+                      ? 'bg-violet-700 hover:bg-violet-800 text-white shadow-md shadow-violet-200'
+                      : 'bg-zinc-50 hover:bg-violet-50 text-zinc-800 hover:text-violet-700 border border-zinc-200 hover:border-violet-300'
+                      }`}
                   >
                     <span>
-                      {isSelected 
+                      {isSelected
                         ? (plan.slug === 'enterprise' ? 'Talk to sales' : plan.slug === 'free' ? 'Start free' : `Proceed with ${plan.name}`)
                         : `Select ${plan.name}`}
                     </span>
@@ -1453,8 +1435,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
         </div>
 
         <p className="mt-6 text-center text-xs text-zinc-500">
-          {currency === 'USD' 
-            ? 'All prices in USD. Email credits and WhatsApp messages are billed separately from the plan.' 
+          {currency === 'USD'
+            ? 'All prices in USD. Email credits and WhatsApp messages are billed separately from the plan.'
             : 'All prices in INR and exclusive of 18% GST. Email credits and WhatsApp messages are billed separately from the plan.'}
         </p>
       </section>
@@ -1470,7 +1452,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
+
             {/* Card 1: Email credits */}
             <div className="border border-zinc-200 rounded-2xl p-6 bg-[#FAFAFB]/50 flex flex-col gap-4">
               <div className="flex items-center gap-2">
@@ -1482,7 +1464,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
               <p className="text-xs text-zinc-600 leading-relaxed">
                 Every plan includes monthly emails ({num(getIncludedEmails('free'))} Free, {num(getIncludedEmails('starter'))} Starter, {num(getIncludedEmails('growth'))} Growth, {num(getIncludedEmails('pro'))} Pro). Purchased credits remain valid for {apiData.email_packs[0]?.validity_months ?? apiData.rules.email_pack_validity_months} months.
               </p>
-              
+
               <div className="overflow-x-auto mt-2">
                 <table className="w-full text-xs">
                   <thead>
@@ -1537,8 +1519,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                     {apiData.whatsapp_rate_card.map((rate) => {
                       const rawLabel = rate.category.replace(/_/g, ' ');
                       const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
-                      const displayRate = currency === 'USD' 
-                        ? `$${rate.rate_per_message}` 
+                      const displayRate = currency === 'USD'
+                        ? `$${rate.rate_per_message}`
                         : `₹${rate.rate_per_message.toFixed(2)}`;
                       return (
                         <tr key={rate.feature_type} title={rate.description}>
@@ -1591,14 +1573,13 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
       </section>
 
       {/* Interactive Bill Calculator Section */}
-      <section 
-        id="calculator" 
-        className={`scroll-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 transition-all duration-500 rounded-3xl ${
-          highlightedCalc ? 'ring-4 ring-violet-500 shadow-2xl bg-violet-50/20' : ''
-        }`}
+      <section
+        id="calculator"
+        className={`scroll-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 transition-all duration-500 rounded-3xl ${highlightedCalc ? 'ring-4 ring-violet-500 shadow-2xl bg-violet-50/20' : ''
+          }`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          
+
           {/* Controls Panel */}
           <div className="lg:col-span-7 bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 flex flex-col gap-7 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1646,11 +1627,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                         setSelectedCalcPlan(planKey);
                         handleSelectPlan(planKey);
                       }}
-                      className={`relative py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer text-center ${
-                        isSelected 
-                          ? 'text-white' 
-                          : 'bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-200'
-                      }`}
+                      className={`relative py-3 px-3 rounded-xl font-bold text-xs sm:text-sm transition-colors cursor-pointer text-center ${isSelected
+                        ? 'text-white'
+                        : 'bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-200'
+                        }`}
                     >
                       {isSelected && (
                         <motion.div
@@ -1762,10 +1742,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">Your Estimate</span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 font-mono">
-                    {currency} · {billingInterval === 'yearly' 
-                      ? `Yearly (-${apiData.discounts.yearly_percentage}%)` 
-                      : billingInterval === 'quarterly' 
-                        ? `Quarterly (-${apiData.discounts.quarterly_percentage}%)` 
+                    {currency} · {billingInterval === 'yearly'
+                      ? `Yearly (-${apiData.discounts.yearly_percentage}%)`
+                      : billingInterval === 'quarterly'
+                        ? `Quarterly (-${apiData.discounts.quarterly_percentage}%)`
                         : 'Monthly'}
                   </span>
                   <button
@@ -1889,17 +1869,16 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                   const pName = getPlanBySlug(pKey)?.name || (pKey.charAt(0).toUpperCase() + pKey.slice(1));
                   const isSel = selectedPlan === pKey;
                   return (
-                    <th 
-                      key={pKey} 
-                      scope="col" 
+                    <th
+                      key={pKey}
+                      scope="col"
                       onClick={() => handleSelectPlan(pKey)}
-                      className={`text-center py-4 px-3 font-bold cursor-pointer transition-colors ${
-                        isSel 
-                          ? 'text-violet-700 bg-violet-50/60 border-b-2 border-violet-600' 
-                          : pKey === 'growth'
-                            ? 'text-zinc-800 hover:text-violet-700 bg-violet-50/20'
-                            : 'text-zinc-800 hover:text-violet-700 hover:bg-zinc-100/50'
-                      }`}
+                      className={`text-center py-4 px-3 font-bold cursor-pointer transition-colors ${isSel
+                        ? 'text-violet-700 bg-violet-50/60 border-b-2 border-violet-600'
+                        : pKey === 'growth'
+                          ? 'text-zinc-800 hover:text-violet-700 bg-violet-50/20'
+                          : 'text-zinc-800 hover:text-violet-700 hover:bg-zinc-100/50'
+                        }`}
                     >
                       <div className="flex flex-col items-center gap-0.5">
                         <span>{pName}</span>
@@ -1927,9 +1906,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
                   <td
                     key={pKey}
-                    className={`py-3 px-3 text-center font-bold ${
-                      pKey === 'growth' ? 'text-violet-700 bg-violet-50/20' : 'text-zinc-900'
-                    }`}
+                    className={`py-3 px-3 text-center font-bold ${pKey === 'growth' ? 'text-violet-700 bg-violet-50/20' : 'text-zinc-900'
+                      }`}
                   >
                     <AnimatedPrice value={getPlanPricing(pKey).price} />
                   </td>
@@ -1940,9 +1918,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
                   <td
                     key={pKey}
-                    className={`py-3 px-3 text-center ${
-                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
-                    }`}
+                    className={`py-3 px-3 text-center ${pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                      }`}
                   >
                     {formatLimitValue(getPlanBySlug(pKey)?.limits.contacts)}
                   </td>
@@ -1953,9 +1930,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
                   <td
                     key={pKey}
-                    className={`py-3 px-3 text-center ${
-                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
-                    }`}
+                    className={`py-3 px-3 text-center ${pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                      }`}
                   >
                     {formatLimitValue(getPlanBySlug(pKey)?.limits.users)}
                   </td>
@@ -1967,9 +1943,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
                   <td
                     key={pKey}
-                    className={`py-3 px-3 text-center ${
-                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
-                    }`}
+                    className={`py-3 px-3 text-center ${pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                      }`}
                   >
                     {formatLimitValue(getPlanBySlug(pKey)?.limits.sender_emails)}
                   </td>
@@ -2007,9 +1982,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
                   <td
                     key={pKey}
-                    className={`py-3 px-3 text-center ${
-                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
-                    }`}
+                    className={`py-3 px-3 text-center ${pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                      }`}
                   >
                     {formatLimitValue(getPlanBySlug(pKey)?.allowances.emails_per_month)}
                   </td>
@@ -2020,9 +1994,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
                 {(['free', 'starter', 'growth', 'pro', 'enterprise'] as PlanId[]).map((pKey) => (
                   <td
                     key={pKey}
-                    className={`py-3 px-3 text-center ${
-                      pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
-                    }`}
+                    className={`py-3 px-3 text-center ${pKey === 'growth' ? 'text-zinc-800 font-semibold bg-violet-50/20' : 'text-zinc-600'
+                      }`}
                   >
                     {getPlanBySlug(pKey)?.allowances.whatsapp_included.description || '—'}
                   </td>
