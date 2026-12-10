@@ -77,11 +77,16 @@ function AppContent() {
       return <PricingPage onOpenModal={handleOpenModal} />;
     }
 
-    // 6. Resources Routes: /resources or /resources/:slug
-    if (currentPath.startsWith('/resources')) {
-      const parts = currentPath.split('/');
-      const slug = parts[2] || '';
-      return <ResourcesPage slug={slug} onOpenModal={handleOpenModal} />;
+    // 6. Resources Routes: /resources, /resources/:slug, /resources/:slug/:itemSlug
+    if (currentPath === '/resources' || currentPath.startsWith('/resources/')) {
+      const cleanPath = currentPath.split('?')[0].split('#')[0];
+      const parts = cleanPath.split('/').filter(Boolean);
+      if (parts.length > 3) {
+        return <HomePage onOpenModal={handleOpenModal} />;
+      }
+      const slug = parts[1] || '';
+      const itemSlug = parts[2] || '';
+      return <ResourcesPage slug={slug} itemSlug={itemSlug} onOpenModal={handleOpenModal} />;
     }
 
     // 7. Company Routes: /company or /company/:slug

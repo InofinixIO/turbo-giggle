@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getResource } from '../data/resourcesData';
 
 interface RouterContextType {
   currentPath: string;
@@ -122,9 +123,17 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
     title: 'Transparent Pricing & Monthly Bill Estimator — Cocoonmail',
     description: 'Predictable platform pricing for Email & WhatsApp marketing with included monthly allowances, sending domains, and prepaid usage credits.'
   },
+  '/resources': {
+    title: 'Resources — Guides, Videos & Case Studies — Cocoonmail',
+    description: 'Explore Cocoonmail guides, video walkthroughs, and customer case studies for Email deliverability, WhatsApp Business API, and conversational commerce.'
+  },
   '/resources/guides': {
-    title: 'Marketing Guides & Best Practices — Cocoonmail',
-    description: 'Expert playbooks on WhatsApp commerce compliance, high-deliverability email warmups, and AI agent configuration.'
+    title: 'Growth Guides & Best Practices — Cocoonmail',
+    description: 'Step-by-step playbooks on WhatsApp commerce, domain authentication, and cross-channel lifecycle automation.'
+  },
+  '/resources/videos': {
+    title: 'Video Tutorials & Product Walkthroughs — Cocoonmail',
+    description: 'Watch focused Cocoonmail product tutorials on WhatsApp campaigns, automation flows, and Meta catalog sync.'
   },
   '/resources/templates': {
     title: 'Template Gallery for Email & WhatsApp — Cocoonmail',
@@ -175,10 +184,32 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
 
   // Sync document title and meta description dynamically
   useEffect(() => {
-    const meta = routeMetadata[currentPath] || {
-      title: 'Cocoonmail — Customer Engagement & Commerce Operating Platform',
-      description: 'Acquire customers, engage them across Email and WhatsApp, automate conversations with AI, showcase products, and accept payments in one connected platform.'
+    const resolveMetadata = (path: string): { title: string; description: string; canonical?: string } => {
+      if (routeMetadata[path]) {
+        return routeMetadata[path];
+      }
+
+      const cleanPath = path.split('?')[0].split('#')[0];
+      const parts = cleanPath.split('/').filter(Boolean);
+      if (parts[0] === 'resources' && (parts[1] === 'guides' || parts[1] === 'videos') && parts[2] && parts.length === 3) {
+        const resourceType = parts[1] === 'guides' ? 'guide' : 'video';
+        const item = getResource(resourceType, parts[2]);
+        if (item) {
+          return {
+            title: `${item.title} | Cocoonmail`,
+            description: item.summary,
+            canonical: `https://www.cocoonmail.com/resources/${parts[1]}/${item.slug}`
+          };
+        }
+      }
+
+      return {
+        title: 'Cocoonmail — Customer Engagement & Commerce Operating Platform',
+        description: 'Acquire customers, engage them across Email and WhatsApp, automate conversations with AI, showcase products, and accept payments in one connected platform.'
+      };
     };
+
+    const meta = resolveMetadata(currentPath);
 
     document.title = meta.title;
 
@@ -197,7 +228,7 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
       canonicalEl.setAttribute('rel', 'canonical');
       document.head.appendChild(canonicalEl);
     }
-    canonicalEl.setAttribute('href', `${window.location.origin}${currentPath}`);
+    canonicalEl.setAttribute('href', meta.canonical || `${window.location.origin}${currentPath}`);
   }, [currentPath]);
 
   return (

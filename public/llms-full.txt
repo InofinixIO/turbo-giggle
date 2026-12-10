@@ -52,3 +52,13 @@
   A: Cocoonmail charges official direct Meta conversation rates without hidden markups: Marketing conversations are $0.01 / ₹0.98 per message, Utility/Auth/Service messages are $0.0047 / ₹0.15 per message. Inbound customer messages are 100% free.
 - **Q: Can I use custom email sending domains on Cocoonmail?**
   A: Yes. Starter includes 1 custom sending domain, Growth includes 3 domains, Pro includes 10 domains, and Enterprise includes unlimited domains. Additional sending domains can be added as an add-on for $5/month (₹300/month).
+
+<!-- RESOURCES:START -->
+## Resources Hub
+
+- [Resources Hub](https://cocoonmail.com/resources): Filterable library of Cocoonmail guides, video walkthroughs, and customer case studies.
+- [Growth Guides](https://cocoonmail.com/resources/guides): Playbooks on WhatsApp commerce, Email deliverability, and lifecycle automation.
+- [Video Tutorials](https://cocoonmail.com/resources/videos): Walkthroughs and product tutorials for campaigns, flows, and Meta catalog sync.
+- [Template Sandbox](https://cocoonmail.com/resources/templates): Interactive builder and pre-approved templates for Email and WhatsApp.
+- [Case Studies](https://cocoonmail.com/resources/case-studies): Verified customer outcomes and omni-channel benchmarks.
+<!-- RESOURCES:END -->

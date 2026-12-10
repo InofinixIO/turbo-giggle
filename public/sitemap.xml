@@ -171,20 +171,32 @@
 
   <!-- Resources -->
   <url>
+    <loc>https://cocoonmail.com/resources</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://cocoonmail.com/resources/guides</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://cocoonmail.com/resources/videos</loc>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cocoonmail.com/resources/templates</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cocoonmail.com/resources/case-studies</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

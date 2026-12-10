@@ -39,3 +39,13 @@ Full details: [Cocoonmail Pricing](https://cocoonmail.com/pricing)
 - [Real-Time Webhooks](https://cocoonmail.com/developers/webhooks)
 - [Integrations (Shopify, WooCommerce, Stripe, HubSpot)](https://cocoonmail.com/developers/integrations)
 - [Full Context & AI Documentation](https://cocoonmail.com/llms-full.txt)
+
+<!-- RESOURCES:START -->
+## Resources Hub
+
+- [Resources Hub](https://cocoonmail.com/resources): Filterable library of Cocoonmail guides, video walkthroughs, and customer case studies.
+- [Growth Guides](https://cocoonmail.com/resources/guides): Playbooks on WhatsApp commerce, Email deliverability, and lifecycle automation.
+- [Video Tutorials](https://cocoonmail.com/resources/videos): Walkthroughs and product tutorials for campaigns, flows, and Meta catalog sync.
+- [Template Sandbox](https://cocoonmail.com/resources/templates): Interactive builder and pre-approved templates for Email and WhatsApp.
+- [Case Studies](https://cocoonmail.com/resources/case-studies): Verified customer outcomes and omni-channel benchmarks.
+<!-- RESOURCES:END -->

@@ -24,7 +24,8 @@ import {
   Home,
   Sliders,
   FileText,
-  Users
+  Users,
+  PlayCircle
 } from 'lucide-react';
 import { ModalType } from '../../types';
 import { useRouter } from '../../router/RouterContext';
@@ -48,6 +49,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
   }, []);
 
   const handleLinkClick = (e: React.MouseEvent, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
     e.preventDefault();
     setActiveDropdown(null);
     setMobileMenuOpen(false);
@@ -383,18 +387,32 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
 
                 {activeDropdown === 'resources' && (
                   <div className="absolute top-full left-0 w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <a href="/resources" onClick={(e) => handleLinkClick(e, '/resources')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
+                      <BookOpen className="w-4 h-4 text-slate-700" />
+                      <div>
+                        <div className="text-xs font-semibold text-slate-800">All Resources</div>
+                        <div className="text-[10px] text-slate-400">Guides, videos &amp; customer stories</div>
+                      </div>
+                    </a>
                     <a href="/resources/guides" onClick={(e) => handleLinkClick(e, '/resources/guides')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
                       <FileText className="w-4 h-4 text-blue-600" />
                       <div>
                         <div className="text-xs font-semibold text-slate-800">Growth Guides</div>
-                        <div className="text-[10px] text-slate-400">Playbooks on deliverability & WhatsApp</div>
+                        <div className="text-[10px] text-slate-400">Playbooks on deliverability &amp; WhatsApp</div>
+                      </div>
+                    </a>
+                    <a href="/resources/videos" onClick={(e) => handleLinkClick(e, '/resources/videos')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
+                      <PlayCircle className="w-4 h-4 text-indigo-600" />
+                      <div>
+                        <div className="text-xs font-semibold text-slate-800">Videos</div>
+                        <div className="text-[10px] text-slate-400">Walkthroughs and product tutorials</div>
                       </div>
                     </a>
                     <a href="/resources/templates" onClick={(e) => handleLinkClick(e, '/resources/templates')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
                       <Sliders className="w-4 h-4 text-emerald-600" />
                       <div>
                         <div className="text-xs font-semibold text-slate-800">Template Sandbox</div>
-                        <div className="text-[10px] text-slate-400">Interactive builder & pre-approved chips</div>
+                        <div className="text-[10px] text-slate-400">Interactive builder &amp; pre-approved chips</div>
                       </div>
                     </a>
                     <a href="/resources/case-studies" onClick={(e) => handleLinkClick(e, '/resources/case-studies')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
@@ -515,6 +533,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
             <a href="/solutions/saas" onClick={(e) => handleLinkClick(e, '/solutions/saas')} className="block px-3 py-1.5 text-xs text-slate-700">SaaS & Startups</a>
             <a href="/solutions/agencies" onClick={(e) => handleLinkClick(e, '/solutions/agencies')} className="block px-3 py-1.5 text-xs text-slate-700">Agencies</a>
             <a href="/solutions/healthcare" onClick={(e) => handleLinkClick(e, '/solutions/healthcare')} className="block px-3 py-1.5 text-xs text-slate-700">Healthcare</a>
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 space-y-1">
+            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">Resources</div>
+            <a href="/resources" onClick={(e) => handleLinkClick(e, '/resources')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">All Resources</a>
+            <a href="/resources/guides" onClick={(e) => handleLinkClick(e, '/resources/guides')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">Growth Guides</a>
+            <a href="/resources/videos" onClick={(e) => handleLinkClick(e, '/resources/videos')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">
+              <span>Videos</span>
+              <span className="block text-[10px] text-slate-400">Walkthroughs and product tutorials</span>
+            </a>
+            <a href="/resources/templates" onClick={(e) => handleLinkClick(e, '/resources/templates')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">Template Sandbox</a>
+            <a href="/resources/case-studies" onClick={(e) => handleLinkClick(e, '/resources/case-studies')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">Case Studies</a>
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
