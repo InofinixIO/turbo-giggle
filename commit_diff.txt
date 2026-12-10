@@ -1,0 +1,3544 @@
+diff --git a/commit_diff.txt b/commit_diff.txt
+new file mode 100644
+index 0000000..4cc72b6
+--- /dev/null
++++ b/commit_diff.txt
+@@ -0,0 +1,1735 @@
++diff --git a/src/components/FinalCTASection.tsx b/src/components/FinalCTASection.tsx
++index 6af7528..736bde7 100644
++--- a/src/components/FinalCTASection.tsx
+++++ b/src/components/FinalCTASection.tsx
++@@ -77,3 +77,2 @@ export const FinalCTASection: React.FC<FinalCTASectionProps> = ({
++               <span>✓ No credit card required</span>
++-              <span>✓ 14-day full feature trial</span>
++               <span>✓ Official Meta BSP Setup in 5 minutes</span>
++diff --git a/src/components/Modals.tsx b/src/components/Modals.tsx
++index a2fb459..ae4693a 100644
++--- a/src/components/Modals.tsx
+++++ b/src/components/Modals.tsx
++@@ -71,3 +71,3 @@ export const StartFreeModal: React.FC<StartFreeModalProps> = ({ isOpen, onClose
++             <div>
++-              <h3 className="text-xl font-bold text-slate-900">Start your 14-day free trial</h3>
+++              <h3 className="text-xl font-bold text-slate-900">Create your free account</h3>
++               <p className="text-xs text-slate-500 mt-1">
++@@ -237,3 +237,3 @@ export const StartFreeModal: React.FC<StartFreeModalProps> = ({ isOpen, onClose
++               <p>Workspace: {formData.companyName}.cocoonmail.com</p>
++-              <p>Plan: Growth Tier (14-Day Full Sandbox)</p>
+++              <p>Plan: Free Tier (Sandbox Ready)</p>
++               <p>API Key: cm_live_{Math.random().toString(36).substring(2, 10)}</p>
++diff --git a/src/components/PricingCalculator.tsx b/src/components/PricingCalculator.tsx
++index b8dd74e..c8905f5 100644
++--- a/src/components/PricingCalculator.tsx
+++++ b/src/components/PricingCalculator.tsx
++@@ -205,3 +205,3 @@ export const PricingCalculator: React.FC<PricingCalculatorProps> = ({
++                   <span className="text-[11px] text-slate-400 text-center block mt-2">
++-                    14-day free trial · No credit card required
+++                    No credit card required
++                   </span>
++diff --git a/src/components/PricingSection.tsx b/src/components/PricingSection.tsx
++index 419a47c..b6e606e 100644
++--- a/src/components/PricingSection.tsx
+++++ b/src/components/PricingSection.tsx
++@@ -154,3 +154,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
++               >
++-                Start Free 14-Day Trial
+++                Start Free
++               </button>
++diff --git a/src/components/home/FinalCtaSection.tsx b/src/components/home/FinalCtaSection.tsx
++index 0e66dcf..7dbd936 100644
++--- a/src/components/home/FinalCtaSection.tsx
+++++ b/src/components/home/FinalCtaSection.tsx
++@@ -54,5 +54,2 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOpenModal })
++         <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-blue-200 font-medium">
++-          <span className="flex items-center gap-1.5">
++-            <CheckCircle2 className="w-4 h-4 text-emerald-300" /> 14-day free trial
++-          </span>
++           <span className="flex items-center gap-1.5">
++diff --git a/src/components/home/HeroSection.tsx b/src/components/home/HeroSection.tsx
++index 8a05330..d476c69 100644
++--- a/src/components/home/HeroSection.tsx
+++++ b/src/components/home/HeroSection.tsx
++@@ -82,3 +82,3 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal }) => {
++           <p className="text-xs text-slate-400 mb-8">
++-            No credit card required · 14-day free trial · Instant setup
+++            No credit card required · Instant setup
++           </p>
++diff --git a/src/components/home/PricingSection.tsx b/src/components/home/PricingSection.tsx
++index fe08f43..4362d14 100644
++--- a/src/components/home/PricingSection.tsx
+++++ b/src/components/home/PricingSection.tsx
++@@ -1,14 +1,16 @@
++ import React, { useState } from 'react';
++-import { 
++-  Check, 
++-  Sparkles, 
++-  ArrowRight, 
++-  Calculator, 
++-  DollarSign, 
++-  Coins, 
++-  ShieldCheck, 
++-  Zap,
++-  Layers
+++import {
+++  Check,
+++  ArrowRight,
+++  Calculator
++ } from 'lucide-react';
++-import { ModalType, PricingPlan } from '../../types';
+++import { ModalType } from '../../types';
+++import { useRouter } from '../../router/RouterContext';
+++import {
+++  ApiPlanDto,
+++  Currency,
+++  detectDefaultCurrency,
+++  getPlanFeatures,
+++  usePricingData
+++} from '../../data/pricingData';
++ 
++@@ -18,84 +20,71 @@ interface PricingSectionProps {
++ 
+++const HOME_PLAN_SLUGS = ['starter', 'growth', 'pro'] as const;
+++type HomePlanSlug = (typeof HOME_PLAN_SLUGS)[number];
+++
++ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) => {
++-  const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
++-  const [contactsSlider, setContactsSlider] = useState(25000);
+++  const { navigate } = useRouter();
+++  const [currency, setCurrency] = useState<Currency>(detectDefaultCurrency);
+++  const [selectedPlan, setSelectedPlan] = useState<HomePlanSlug>('growth');
+++  const [contactsSlider, setContactsSlider] = useState(10000);
++   const [activeTab, setActiveTab] = useState<'plans' | 'calculator'>('plans');
++ 
++-  // Multi-tier plans
++-  const plans: PricingPlan[] = [
+++  const { data: pricingData, isLoading } = usePricingData(currency);
+++  const resolvedCurrency = pricingData?.currency === 'USD' || pricingData?.currency === 'INR'
+++    ? (pricingData.currency as Currency)
+++    : currency;
+++  const locale = resolvedCurrency === 'USD' ? 'en-US' : 'en-IN';
+++  const currencySymbol = pricingData?.currency_symbol || (resolvedCurrency === 'USD' ? '$' : '₹');
+++
+++  const plans = HOME_PLAN_SLUGS
+++    .map((slug) => pricingData?.plans.find((p) => p.slug === slug))
+++    .filter((p): p is ApiPlanDto => Boolean(p));
+++
+++  const starterPlan = plans.find((p) => p.slug === 'starter');
+++  const growthPlan = plans.find((p) => p.slug === 'growth');
+++  const proPlan = plans.find((p) => p.slug === 'pro');
+++
+++  const formatNum = (val: number | string | undefined): string => {
+++    if (val === undefined || val === null || val === '') return '—';
+++    if (typeof val === 'number') return val.toLocaleString(locale);
+++    const str = String(val);
+++    return str.charAt(0).toUpperCase() + str.slice(1);
+++  };
+++
+++  // Comparison capabilities aligned with PricingPage.tsx
+++  const capabilities = [
++     {
++-      id: 'starter',
++-      name: 'Starter',
++-      tagline: 'Ideal for growing businesses launching WhatsApp & Email.',
++-      priceMonthlyUSD: 29,
++-      priceMonthlyINR: 2499,
++-      contactsIncluded: 5000,
++-      emailsIncluded: 50000,
++-      whatsappIncluded: '1,000 Free Service Conversations / mo',
++-      features: [
++-        'Unified Email & WhatsApp Inbox',
++-        'Visual Drag-and-Drop Email Builder',
++-        'Official WhatsApp Cloud API',
++-        'Contact Segmentation (Up to 5 rules)',
++-        'Basic Autoresponders & Welcomes',
++-        'Community & Email Support'
++-      ]
+++      name: 'Contacts Included',
+++      starter: formatNum(starterPlan?.limits.contacts),
+++      growth: formatNum(growthPlan?.limits.contacts),
+++      pro: formatNum(proPlan?.limits.contacts)
++     },
++     {
++-      id: 'growth',
++-      name: 'Growth',
++-      tagline: 'For fast-scaling brands selling products and automating journeys.',
++-      priceMonthlyUSD: 89,
++-      priceMonthlyINR: 7499,
++-      popular: true,
++-      contactsIncluded: 25000,
++-      emailsIncluded: 250000,
++-      whatsappIncluded: '5,000 Free Service Conversations / mo',
++-      features: [
++-        'Everything in Starter',
++-        'Visual Workflow Journey Canvas',
++-        'WhatsApp Autonomous AI Agent (Catalog Search)',
++-        'Native Product Catalog & Payment Links',
++-        'Meta Ads to WhatsApp Lead Routing',
++-        'Dynamic RFM & Behavioral Clusters',
++-        'REST API & Webhooks with 99.8% SLA',
++-        'Priority Chat & Slack Support'
++-      ]
+++      name: 'Emails Included / mo',
+++      starter: formatNum(starterPlan?.allowances.emails_per_month),
+++      growth: formatNum(growthPlan?.allowances.emails_per_month),
+++      pro: formatNum(proPlan?.allowances.emails_per_month)
++     },
++     {
++-      id: 'scale',
++-      name: 'Scale & Enterprise',
++-      tagline: 'For large high-volume brands requiring custom throughput & SLAs.',
++-      priceMonthlyUSD: 249,
++-      priceMonthlyINR: 19999,
++-      contactsIncluded: 100000,
++-      emailsIncluded: 1000000,
++-      whatsappIncluded: 'Unlimited Tiers + Dedicated Meta TPM',
++-      features: [
++-        'Everything in Growth',
++-        'Multi-Client Workspaces & Role RBAC',
++-        'Dedicated Private IP Addresses',
++-        'Unlimited AI Conversation Agents',
++-        'Custom Webhook Event Streaming to CAPI & GA4',
++-        'WhatsApp Green Badge Assistance',
++-        'Custom Billing (Stripe / Razorpay GST)',
++-        'Dedicated Account Manager & 99.99% SLA'
++-      ]
++-    }
++-  ];
++-
++-  // Comparison capabilities
++-  const capabilities = [
++-    { name: 'Email Marketing Broadcasts', starter: true, growth: true, scale: true },
++-    { name: 'Transactional Email & SMTP', starter: true, growth: true, scale: true },
++-    { name: 'WhatsApp Business API (Official)', starter: true, growth: true, scale: true },
++-    { name: 'WhatsApp Autonomous AI Agents', starter: false, growth: true, scale: true },
++-    { name: 'Visual Journey Automation', starter: false, growth: true, scale: true },
++-    { name: 'Dynamic Customer Segmentation', starter: 'Basic (5)', growth: 'Advanced', scale: 'Unlimited' },
++-    { name: 'Meta Ads to WhatsApp Sync', starter: false, growth: true, scale: true },
++-    { name: 'Product Catalog In-Chat', starter: false, growth: true, scale: true },
++-    { name: 'In-Conversation Payments (UPI/Stripe)', starter: false, growth: true, scale: true },
++-    { name: 'High-Throughput REST API', starter: '10 req/s', growth: '100 req/s', scale: 'Custom' },
++-    { name: 'HMAC Webhooks', starter: true, growth: true, scale: true },
++-    { name: 'Real-time Revenue Attribution', starter: false, growth: true, scale: true },
+++      name: 'Team Members',
+++      starter: formatNum(starterPlan?.limits.users),
+++      growth: formatNum(growthPlan?.limits.users),
+++      pro: formatNum(proPlan?.limits.users)
+++    },
+++    {
+++      name: 'Custom Sending Domains',
+++      starter: formatNum(starterPlan?.limits.domains),
+++      growth: formatNum(growthPlan?.limits.domains),
+++      pro: formatNum(proPlan?.limits.domains)
+++    },
+++    { name: 'Custom Tracking Domain', starter: false, growth: true, pro: true },
+++    { name: 'Email & WhatsApp Campaigns', starter: true, growth: true, pro: true },
+++    { name: 'Shared WhatsApp Inbox', starter: true, growth: true, pro: true },
+++    { name: 'Drip Sequences', starter: '1', growth: '10', pro: 'Unlimited' },
+++    { name: 'ChatBot & Flows (beta)', starter: '1', growth: '5', pro: 'Unlimited' },
+++    { name: 'Cross-Channel Workflows', starter: false, growth: '5', pro: 'Unlimited' },
+++    { name: 'Segments & Audience Reports', starter: 'Basic', growth: true, pro: true },
+++    { name: 'Commerce (Products, Inventory, Store Sync)', starter: false, growth: true, pro: true },
+++    { name: 'Ads Manager & Lead Forms', starter: false, growth: 'Add-on', pro: true },
+++    { name: 'Developer API & API Reports', starter: false, growth: true, pro: true },
+++    { name: 'Support', starter: 'Email', growth: 'Chat', pro: 'Priority' }
++   ];
++@@ -111,3 +100,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
++-        
+++
++         {/* Header */}
++@@ -122,3 +111,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++           <p className="text-base sm:text-lg text-slate-600 leading-relaxed text-balance">
++-            Replace a stack of disconnected tools with one connected customer engagement platform.
+++            Pay a simple platform fee for the features you need. Email credits and WhatsApp messages are prepaid, so you only pay for what you send.
++           </p>
++@@ -130,5 +119,4 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                 onClick={() => setActiveTab('plans')}
++-                className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${
++-                  activeTab === 'plans' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
++-                }`}
+++                className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${activeTab === 'plans' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+++                  }`}
++               >
++@@ -138,5 +126,4 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                 onClick={() => setActiveTab('calculator')}
++-                className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${
++-                  activeTab === 'calculator' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
++-                }`}
+++                className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${activeTab === 'calculator' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+++                  }`}
++               >
++@@ -149,5 +136,4 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                 onClick={() => setCurrency('USD')}
++-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
++-                  currency === 'USD' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'
++-                }`}
+++                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${currency === 'USD' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600'
+++                  }`}
++               >
++@@ -157,5 +143,4 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                 onClick={() => setCurrency('INR')}
++-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
++-                  currency === 'INR' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-600'
++-                }`}
+++                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${currency === 'INR' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-600'
+++                  }`}
++               >
++@@ -170,6 +155,39 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++           <div className="space-y-16 animate-in fade-in duration-300">
++-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+++            {isLoading || !pricingData ? (
+++              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch" aria-busy="true" aria-label="Loading pricing plans">
+++                {[0, 1, 2].map((idx) => (
+++                  <div
+++                    key={idx}
+++                    className={`p-8 rounded-3xl border animate-pulse flex flex-col justify-between min-h-[580px] ${idx === 1 ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}
+++                  >
+++                    <div>
+++                      <div className={`h-6 w-28 rounded-lg mb-3 ${idx === 1 ? 'bg-slate-700' : 'bg-slate-200'}`} />
+++                      <div className={`h-4 w-44 rounded mb-6 ${idx === 1 ? 'bg-slate-800' : 'bg-slate-100'}`} />
+++                      <div className={`h-10 w-36 rounded-lg mb-6 ${idx === 1 ? 'bg-slate-700' : 'bg-slate-200'}`} />
+++                      <div className={`h-24 w-full rounded-xl mb-6 ${idx === 1 ? 'bg-white/10' : 'bg-slate-100'}`} />
+++                      <div className="space-y-3">
+++                        {[0, 1, 2, 3, 4, 5].map((line) => (
+++                          <div key={line} className={`h-3.5 rounded ${idx === 1 ? 'bg-slate-800' : 'bg-slate-100'}`} />
+++                        ))}
+++                      </div>
+++                    </div>
+++                    <div className={`h-12 w-full rounded-xl mt-8 ${idx === 1 ? 'bg-slate-700' : 'bg-slate-200'}`} />
+++                  </div>
+++                ))}
+++              </div>
+++            ) : (
+++            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
++               {plans.map((plan) => {
++-                const isPopular = plan.popular;
++-                const price = currency === 'USD' ? `$${plan.priceMonthlyUSD}` : `₹${plan.priceMonthlyINR.toLocaleString()}`;
+++                const slug = plan.slug as HomePlanSlug;
+++                const isPopular = slug === 'growth';
+++                const isSelected = selectedPlan === slug;
+++                const monthlyAmount = plan.pricing.monthly?.effective_monthly ?? 0;
+++                const price = `${currencySymbol}${monthlyAmount.toLocaleString(locale)}`;
+++                const description = plan.description;
+++                const features = getPlanFeatures(plan, resolvedCurrency);
+++                const domainsText = plan.limits.domains !== undefined && plan.limits.domains !== null
+++                  ? typeof plan.limits.domains === 'number'
+++                    ? `${plan.limits.domains} ${plan.limits.domains === 1 ? 'domain' : 'domains'}`
+++                    : formatNum(plan.limits.domains)
+++                  : null;
++ 
++@@ -177,8 +195,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                   <div
++-                    key={plan.id}
++-                    className={`relative p-8 rounded-3xl border transition-all flex flex-col justify-between ${
++-                      isPopular 
++-                        ? 'bg-slate-900 text-white border-blue-500 shadow-2xl scale-105 z-10' 
++-                        : 'bg-white text-slate-900 border-slate-200 hover:border-slate-300 shadow-lg'
++-                    }`}
+++                    key={plan.slug}
+++                    onClick={() => setSelectedPlan(slug)}
+++                    className={`relative p-8 rounded-3xl border transition-all flex flex-col justify-between cursor-pointer ${isPopular
+++                      ? `bg-slate-900 text-white shadow-2xl z-10 ${isSelected ? 'border-blue-500 ring-2 ring-blue-500/60' : 'border-slate-700 hover:border-blue-500/60'}`
+++                      : `bg-white text-slate-900 shadow-lg ${isSelected ? 'border-blue-500 ring-2 ring-blue-500/40 shadow-xl' : 'border-slate-200 hover:border-slate-300'}`
+++                      }`}
++                   >
++@@ -195,4 +213,4 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                       </div>
++-                      <p className={`text-xs mb-6 ${isPopular ? 'text-slate-300' : 'text-slate-500'}`}>
++-                        {plan.tagline}
+++                      <p className={`text-xs mb-6 leading-relaxed ${isPopular ? 'text-slate-300' : 'text-slate-500'}`}>
+++                        {description}
++                       </p>
++@@ -201,9 +219,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                         <span className="text-4xl font-extrabold tracking-tight">{price}</span>
++-                        <span className={`text-xs ml-1 ${isPopular ? 'text-slate-400' : 'text-slate-500'}`}>/ month</span>
+++                        <span className={`text-xs ml-1 ${isPopular ? 'text-slate-400' : 'text-slate-500'}`}>
+++                          / month{resolvedCurrency === 'INR' ? ' + GST' : ''}
+++                        </span>
++                       </div>
++ 
++-                      <div className={`p-3 rounded-xl mb-6 text-xs space-y-1 ${isPopular ? 'bg-white/10' : 'bg-slate-50 border border-slate-100'}`}>
+++                      <div className={`p-3 rounded-xl mb-6 text-xs space-y-1.5 ${isPopular ? 'bg-white/10' : 'bg-slate-50 border border-slate-100'}`}>
++                         <div className="flex justify-between">
++                           <span>Contacts:</span>
++-                          <span className="font-bold">{plan.contactsIncluded.toLocaleString()}</span>
+++                          <span className="font-bold">{formatNum(plan.limits.contacts)}</span>
++                         </div>
++@@ -211,7 +231,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                           <span>Included Emails:</span>
++-                          <span className="font-bold">{plan.emailsIncluded.toLocaleString()} / mo</span>
+++                          <span className="font-bold">{formatNum(plan.allowances.emails_per_month)} / mo</span>
++                         </div>
++-                        <div className="text-[11px] text-emerald-400 font-semibold mt-1">
++-                          {plan.whatsappIncluded}
+++                        <div className="flex justify-between">
+++                          <span>{domainsText ? 'Team & Domains:' : 'Team Members:'}</span>
+++                          <span className="font-bold">
+++                            {formatNum(plan.limits.users)} {Number(plan.limits.users) === 1 ? 'member' : 'members'}
+++                            {domainsText ? ` · ${domainsText}` : ''}
+++                          </span>
++                         </div>
+++                        {plan.allowances.whatsapp_included.description && (
+++                          <div className={`text-[11px] font-semibold pt-0.5 ${isPopular ? 'text-emerald-400' : 'text-emerald-600'}`}>
+++                            {plan.allowances.whatsapp_included.description}
+++                          </div>
+++                        )}
++                       </div>
++@@ -222,3 +251,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                         </div>
++-                        {plan.features.map((feat, idx) => (
+++                        {features.map((feat, idx) => (
++                           <div key={idx} className="flex items-start gap-2.5 text-xs">
++@@ -232,10 +261,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                     <button
++-                      onClick={() => onOpenModal('start-free')}
++-                      className={`w-full py-3.5 rounded-xl text-xs font-bold transition-all shadow-md ${
++-                        isPopular
++-                          ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/25'
++-                          : 'bg-slate-900 hover:bg-slate-800 text-white'
++-                      }`}
+++                      type="button"
+++                      onClick={(e) => {
+++                        e.stopPropagation();
+++                        if (isSelected) {
+++                          onOpenModal('start-free');
+++                        } else {
+++                          setSelectedPlan(slug);
+++                        }
+++                      }}
+++                      className={`w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${isSelected
+++                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/25'
+++                        : isPopular
+++                          ? 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
+++                          : 'bg-slate-50 hover:bg-blue-50 text-slate-800 hover:text-blue-700 border border-slate-200 hover:border-blue-300'
+++                        }`}
++                     >
++-                      Start 14-Day Free Trial
+++                      <span>{isSelected ? `Proceed with ${plan.name}` : `Select ${plan.name}`}</span>
+++                      <ArrowRight className="w-3.5 h-3.5" />
++                     </button>
++@@ -245,2 +284,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++             </div>
+++            )}
+++
+++            <div className="text-center">
+++              <button
+++                type="button"
+++                onClick={() => navigate(`/pricing?currency=${currency}`)}
+++                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+++              >
+++                <span>Compare Free, Enterprise, quarterly/yearly discounts &amp; full bill calculator</span>
+++                <ArrowRight className="w-3.5 h-3.5" />
+++              </button>
+++            </div>
++ 
++@@ -251,3 +302,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++               </h3>
++-              
+++
++               <div className="overflow-x-auto">
++@@ -259,3 +310,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                       <th className="py-3 px-4 text-center font-bold text-blue-600">Growth</th>
++-                      <th className="py-3 px-4 text-center">Scale & Enterprise</th>
+++                      <th className="py-3 px-4 text-center">Pro</th>
++                     </tr>
++@@ -266,3 +317,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                         <td className="py-3.5 px-4 font-semibold text-slate-800">{cap.name}</td>
++-                        
+++
++                         <td className="py-3.5 px-4 text-center text-slate-600">
++@@ -280,5 +331,5 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                         <td className="py-3.5 px-4 text-center text-slate-600">
++-                          {typeof cap.scale === 'boolean' ? (
++-                            cap.scale ? <Check className="w-4 h-4 text-emerald-600 mx-auto" /> : '—'
++-                          ) : cap.scale}
+++                          {typeof cap.pro === 'boolean' ? (
+++                            cap.pro ? <Check className="w-4 h-4 text-emerald-600 mx-auto" /> : '—'
+++                          ) : cap.pro}
++                         </td>
++@@ -298,3 +349,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++               <h3 className="text-2xl font-bold text-slate-900">
++-                Estimate Your Revenue Lift & Savings
+++                Estimate Your Revenue Lift &amp; Savings
++               </h3>
++@@ -309,3 +360,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                   <span>Monthly Active Contacts:</span>
++-                  <span className="text-blue-600 font-mono text-lg">{contactsSlider.toLocaleString()} contacts</span>
+++                  <span className="text-blue-600 font-mono text-lg">{contactsSlider.toLocaleString(locale)} contacts</span>
++                 </div>
++@@ -321,6 +372,6 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                 <div className="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
++-                  <span>2,000</span>
++-                  <span>50,000</span>
++-                  <span>100,000</span>
++-                  <span>150,000+</span>
+++                  <span>{(2000).toLocaleString(locale)}</span>
+++                  <span>{(50000).toLocaleString(locale)}</span>
+++                  <span>{(100000).toLocaleString(locale)}</span>
+++                  <span>{(150000).toLocaleString(locale)}+</span>
++                 </div>
++@@ -331,3 +382,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                   <div className="text-xs text-slate-500 font-medium">Estimated Monthly Email Reach</div>
++-                  <div className="text-2xl font-black text-blue-600 mt-1">{estimatedEmailReach.toLocaleString()}</div>
+++                  <div className="text-2xl font-black text-blue-600 mt-1">{estimatedEmailReach.toLocaleString(locale)}</div>
++                   <div className="text-[10px] text-slate-400 mt-1">99.8% Inbox Guarantee</div>
++@@ -337,3 +388,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                   <div className="text-xs text-slate-500 font-medium">Monthly WhatsApp Conversions</div>
++-                  <div className="text-2xl font-black text-emerald-600 mt-1">{estimatedWaReach.toLocaleString()}</div>
+++                  <div className="text-2xl font-black text-emerald-600 mt-1">{estimatedWaReach.toLocaleString(locale)}</div>
++                   <div className="text-[10px] text-slate-400 mt-1">98% Open Rate</div>
++@@ -344,3 +395,3 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenModal }) =
++                   <div className="text-2xl font-black text-indigo-600 mt-1">
++-                    {currency === 'USD' ? `$${estimatedRevenueLiftUSD.toLocaleString()}` : `₹${estimatedRevenueLiftINR.toLocaleString()}`}
+++                    {currency === 'USD' ? `$${estimatedRevenueLiftUSD.toLocaleString('en-US')}` : `₹${estimatedRevenueLiftINR.toLocaleString('en-IN')}`}
++                   </div>
++diff --git a/src/components/modals/LeadModal.tsx b/src/components/modals/LeadModal.tsx
++index 8b5e16b..5133b3b 100644
++--- a/src/components/modals/LeadModal.tsx
+++++ b/src/components/modals/LeadModal.tsx
++@@ -97,3 +97,3 @@ export const LeadModal: React.FC<LeadModalProps> = ({ type, onClose }) => {
++                 <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
++-                  {isDemo ? 'Custom Live Demo' : '14-Day Full Access Trial'}
+++                  {isDemo ? 'Custom Live Demo' : 'Get Started Free'}
++                 </p>
++diff --git a/src/data/mockData.ts b/src/data/mockData.ts
++index ea22588..d53549a 100644
++--- a/src/data/mockData.ts
+++++ b/src/data/mockData.ts
++@@ -180,3 +180,3 @@ export const PRICING_PLANS: PricingPlan[] = [
++     ],
++-    ctaLabel: 'Start 14-Day Free Trial'
+++    ctaLabel: 'Start Free'
++   },
++diff --git a/src/data/pricingData.ts b/src/data/pricingData.ts
++new file mode 100644
++index 0000000..0e63df0
++--- /dev/null
+++++ b/src/data/pricingData.ts
++@@ -0,0 +1,574 @@
+++import { useState, useEffect } from 'react';
+++
+++export type PlanId = 'free' | 'starter' | 'growth' | 'pro' | 'enterprise';
+++export type CalcPlanId = 'free' | 'starter' | 'growth' | 'pro';
+++export type BillingInterval = 'monthly' | 'quarterly' | 'yearly';
+++export type Currency = 'USD' | 'INR';
+++
+++export interface ApiPlanPricingTier {
+++  payable: number;
+++  effective_monthly: number;
+++  discount_percentage: number;
+++  billing_months?: number;
+++  formatted: string;
+++}
+++
+++export interface ApiPlanDto {
+++  name: string;
+++  slug: PlanId;
+++  visible?: boolean;
+++  description: string;
+++  is_custom: boolean;
+++  limits: {
+++    users: number | string;
+++    contacts: number | string;
+++    domains: number | string;
+++    sender_emails?: number | string;
+++  };
+++  allowances: {
+++    emails_per_month: number | string;
+++    whatsapp_included: {
+++      type: string;
+++      amount?: number;
+++      count?: number;
+++      currency?: string;
+++      is_one_time?: boolean;
+++      validity_days?: number;
+++      destination?: string;
+++      description: string;
+++    };
+++  };
+++  pricing: {
+++    monthly: ApiPlanPricingTier | null;
+++    quarterly: ApiPlanPricingTier | null;
+++    yearly: ApiPlanPricingTier | null;
+++    is_custom?: boolean;
+++    contact_sales?: boolean;
+++  };
+++}
+++
+++export interface ApiEmailPackDto {
+++  credits: number;
+++  price: number;
+++  currency: string;
+++  formatted_price: string;
+++  validity_months: number;
+++}
+++
+++export interface ApiAddonDto {
+++  addon_key: string;
+++  name: string;
+++  description: string;
+++  price: number;
+++  currency: string;
+++  billing_interval: string;
+++  unit: string;
+++  applicable_plan: string | null;
+++  formatted_price: string;
+++}
+++
+++export interface ApiWhatsAppRateDto {
+++  feature_type: string;
+++  category: string;
+++  rate_per_message: number;
+++  currency: string;
+++  description: string;
+++}
+++
+++export interface ApiRulesDto {
+++  free_service_messages_monthly: number;
+++  inbound_messages_free: boolean;
+++  email_pack_validity_months: number;
+++  free_whatsapp_bonus_validity_days: number;
+++}
+++
+++export interface ApiPricingResponse {
+++  currency: string;
+++  currency_symbol: string;
+++  discounts: {
+++    quarterly_percentage: number;
+++    yearly_percentage: number;
+++  };
+++  plans: ApiPlanDto[];
+++  email_packs: ApiEmailPackDto[];
+++  addons: ApiAddonDto[];
+++  whatsapp_rate_card: ApiWhatsAppRateDto[];
+++  rules: ApiRulesDto;
+++}
+++
+++export const INITIAL_INR_DATA: ApiPricingResponse = {
+++  currency: "INR",
+++  currency_symbol: "₹",
+++  discounts: { quarterly_percentage: 5, yearly_percentage: 10 },
+++  plans: [
+++    {
+++      name: "Free",
+++      slug: "free",
+++      visible: true,
+++      description: "Try for free. No credit card required",
+++      is_custom: false,
+++      limits: { users: 1, contacts: 500, domains: 1, sender_emails: 1 },
+++      allowances: {
+++        emails_per_month: 500,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 50,
+++          currency: "INR",
+++          is_one_time: true,
+++          validity_days: 90,
+++          description: "Free WhatsApp ₹50 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "₹0/month" },
+++        quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "₹0/quarter (₹0/mo)" },
+++        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "₹0/year (₹0/mo)" }
+++      }
+++    },
+++    {
+++      name: "Starter",
+++      slug: "starter",
+++      visible: true,
+++      description: "Start your journey",
+++      is_custom: false,
+++      limits: { users: 1, contacts: 2500, domains: 1, sender_emails: 2 },
+++      allowances: {
+++        emails_per_month: 1000,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 100,
+++          currency: "INR",
+++          is_one_time: false,
+++          description: "Free WhatsApp ₹100 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 1499, effective_monthly: 1499, discount_percentage: 0, formatted: "₹1,499/month" },
+++        quarterly: { payable: 4272, effective_monthly: 1424, discount_percentage: 5, billing_months: 3, formatted: "₹4,272/quarter (₹1,424/mo)" },
+++        yearly: { payable: 16188, effective_monthly: 1349, discount_percentage: 10, billing_months: 12, formatted: "₹16,188/year (₹1,349/mo)" }
+++      }
+++    },
+++    {
+++      name: "Growth",
+++      slug: "growth",
+++      visible: true,
+++      description: "Boost your business",
+++      is_custom: false,
+++      limits: { users: 2, contacts: 10000, domains: 3, sender_emails: 5 },
+++      allowances: {
+++        emails_per_month: 15000,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 500,
+++          currency: "INR",
+++          is_one_time: false,
+++          description: "Free WhatsApp ₹500 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 3999, effective_monthly: 3999, discount_percentage: 0, formatted: "₹3,999/month" },
+++        quarterly: { payable: 11397, effective_monthly: 3799, discount_percentage: 5, billing_months: 3, formatted: "₹11,397/quarter (₹3,799/mo)" },
+++        yearly: { payable: 43188, effective_monthly: 3599, discount_percentage: 10, billing_months: 12, formatted: "₹43,188/year (₹3,599/mo)" }
+++      }
+++    },
+++    {
+++      name: "Pro",
+++      slug: "pro",
+++      visible: true,
+++      description: "Grow your business",
+++      is_custom: false,
+++      limits: { users: 4, contacts: 50000, domains: 10, sender_emails: 15 },
+++      allowances: {
+++        emails_per_month: 50000,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 1000,
+++          currency: "INR",
+++          is_one_time: false,
+++          description: "Free WhatsApp ₹1,000 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 7999, effective_monthly: 7999, discount_percentage: 0, formatted: "₹7,999/month" },
+++        quarterly: { payable: 22797, effective_monthly: 7599, discount_percentage: 5, billing_months: 3, formatted: "₹22,797/quarter (₹7,599/mo)" },
+++        yearly: { payable: 86388, effective_monthly: 7199, discount_percentage: 10, billing_months: 12, formatted: "₹86,388/year (₹7,199/mo)" }
+++      }
+++    },
+++    {
+++      name: "Enterprise",
+++      slug: "enterprise",
+++      visible: true,
+++      description: "High volume, custom terms",
+++      is_custom: true,
+++      limits: { users: "unlimited", contacts: "custom", domains: "unlimited", sender_emails: "unlimited" },
+++      allowances: {
+++        emails_per_month: "custom",
+++        whatsapp_included: {
+++          type: "custom",
+++          is_one_time: false,
+++          description: "Custom per contract"
+++        }
+++      },
+++      pricing: { is_custom: true, contact_sales: true, monthly: null, quarterly: null, yearly: null }
+++    }
+++  ],
+++  email_packs: [
+++    { credits: 10000, price: 1200.0, currency: "INR", formatted_price: "₹1,200", validity_months: 12 },
+++    { credits: 50000, price: 5000.0, currency: "INR", formatted_price: "₹5,000", validity_months: 12 },
+++    { credits: 100000, price: 8000.0, currency: "INR", formatted_price: "₹8,000", validity_months: 12 },
+++    { credits: 500000, price: 30000.0, currency: "INR", formatted_price: "₹30,000", validity_months: 12 }
+++  ],
+++  addons: [
+++    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 200, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹200" },
+++    { addon_key: "SENDING_EMAIL", name: "Additional Sending Emails", description: "Add 1 additional sender email address", price: 150, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹150" },
+++    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 999, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "₹999" },
+++    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 4000, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹4,000" }
+++  ],
+++  whatsapp_rate_card: [
+++    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.98, currency: "INR", description: "WhatsApp Marketing conversation (1 credit per conversation)" },
+++    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message (1 credit per message)" },
+++    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Authentication OTP (1 credit per OTP)" },
+++    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service/Inbound conversation" }
+++  ],
+++  rules: {
+++    free_service_messages_monthly: 1000,
+++    inbound_messages_free: true,
+++    email_pack_validity_months: 12,
+++    free_whatsapp_bonus_validity_days: 90
+++  }
+++};
+++
+++export const INITIAL_USD_DATA: ApiPricingResponse = {
+++  currency: "USD",
+++  currency_symbol: "$",
+++  discounts: { quarterly_percentage: 5, yearly_percentage: 10 },
+++  plans: [
+++    {
+++      name: "Free",
+++      slug: "free",
+++      description: "Try for free. No credit card required",
+++      is_custom: false,
+++      limits: { users: 1, contacts: 500, domains: "Shared only" },
+++      allowances: {
+++        emails_per_month: 500,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 1.0,
+++          currency: "USD",
+++          is_one_time: true,
+++          validity_days: 90,
+++          description: "WhatsApp $1 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "$0/month" },
+++        quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "$0/quarter ($0/mo)" },
+++        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "$0/year ($0/mo)" }
+++      }
+++    },
+++    {
+++      name: "Starter",
+++      slug: "starter",
+++      description: "Start your journey",
+++      is_custom: false,
+++      limits: { users: 1, contacts: 2500, domains: 1 },
+++      allowances: {
+++        emails_per_month: 1000,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 2.0,
+++          currency: "USD",
+++          is_one_time: false,
+++          description: "WhatsApp $2 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 45, effective_monthly: 45, discount_percentage: 0, formatted: "$45/month" },
+++        quarterly: { payable: 129, effective_monthly: 43, discount_percentage: 5, billing_months: 3, formatted: "$129/quarter ($43/mo)" },
+++        yearly: { payable: 492, effective_monthly: 41, discount_percentage: 10, billing_months: 12, formatted: "$492/year ($41/mo)" }
+++      }
+++    },
+++    {
+++      name: "Growth",
+++      slug: "growth",
+++      description: "Boost your business",
+++      is_custom: false,
+++      limits: { users: 2, contacts: 10000, domains: 3 },
+++      allowances: {
+++        emails_per_month: 15000,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 10.0,
+++          currency: "USD",
+++          is_one_time: false,
+++          description: "WhatsApp $10 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 99, effective_monthly: 99, discount_percentage: 0, formatted: "$99/month" },
+++        quarterly: { payable: 282, effective_monthly: 94, discount_percentage: 5, billing_months: 3, formatted: "$282/quarter ($94/mo)" },
+++        yearly: { payable: 1068, effective_monthly: 89, discount_percentage: 10, billing_months: 12, formatted: "$1,068/year ($89/mo)" }
+++      }
+++    },
+++    {
+++      name: "Pro",
+++      slug: "pro",
+++      description: "Grow your business",
+++      is_custom: false,
+++      limits: { users: 4, contacts: 50000, domains: 10 },
+++      allowances: {
+++        emails_per_month: 50000,
+++        whatsapp_included: {
+++          type: "credit",
+++          amount: 20.0,
+++          currency: "USD",
+++          is_one_time: false,
+++          description: "WhatsApp $20 credit"
+++        }
+++      },
+++      pricing: {
+++        monthly: { payable: 299, effective_monthly: 299, discount_percentage: 0, formatted: "$299/month" },
+++        quarterly: { payable: 852, effective_monthly: 284, discount_percentage: 5, billing_months: 3, formatted: "$852/quarter ($284/mo)" },
+++        yearly: { payable: 3228, effective_monthly: 269, discount_percentage: 10, billing_months: 12, formatted: "$3,228/year ($269/mo)" }
+++      }
+++    },
+++    {
+++      name: "Enterprise",
+++      slug: "enterprise",
+++      description: "High volume, custom terms",
+++      is_custom: true,
+++      limits: { users: "unlimited", contacts: "custom", domains: "unlimited" },
+++      allowances: {
+++        emails_per_month: "custom",
+++        whatsapp_included: {
+++          type: "custom",
+++          is_one_time: false,
+++          description: "Custom per contract"
+++        }
+++      },
+++      pricing: { is_custom: true, contact_sales: true, monthly: null, quarterly: null, yearly: null }
+++    }
+++  ],
+++  email_packs: [
+++    { credits: 10000, price: 20.0, currency: "USD", formatted_price: "$20", validity_months: 12 },
+++    { credits: 50000, price: 80.0, currency: "USD", formatted_price: "$80", validity_months: 12 },
+++    { credits: 100000, price: 120.0, currency: "USD", formatted_price: "$120", validity_months: 12 },
+++    { credits: 500000, price: 450.0, currency: "USD", formatted_price: "$450", validity_months: 12 }
+++  ],
+++  addons: [
+++    { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 5.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$5" },
+++    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 8.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$8" },
+++    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 25.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "$25" },
+++    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 60.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$60" },
+++    { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.0, currency: "USD", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "$0.00" }
+++  ],
+++  whatsapp_rate_card: [
+++    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.01, currency: "USD", description: "WhatsApp Marketing conversation" },
+++    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Utility message" },
+++    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Authentication OTP" },
+++    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Service  replies (after 1,000 free a month)" }
+++  ],
+++  rules: {
+++    free_service_messages_monthly: 1000,
+++    inbound_messages_free: true,
+++    email_pack_validity_months: 12,
+++    free_whatsapp_bonus_validity_days: 90
+++  }
+++};
+++
+++export function detectDefaultCurrency(): Currency {
+++  try {
+++    if (typeof window !== 'undefined') {
+++      const params = new URLSearchParams(window.location.search);
+++      const currParam = params.get('currency')?.toUpperCase();
+++      if (currParam === 'USD' || currParam === 'INR') {
+++        return currParam as Currency;
+++      }
+++      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+++      if (tz.toLowerCase().includes('kolkata') || tz.toLowerCase().includes('calcutta') || tz.toLowerCase().includes('india')) {
+++        return 'INR';
+++      }
+++      const lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+++      if (lang.toLowerCase().includes('in')) {
+++        return 'INR';
+++      }
+++    }
+++  } catch {
+++    // fallback
+++  }
+++  return 'USD';
+++}
+++
+++export function getPlanFeatures(plan: ApiPlanDto, currency: Currency): string[] {
+++  const num = (n: number) => n.toLocaleString(currency === 'USD' ? 'en-US' : 'en-IN');
+++  const formatLimitValue = (value: number | string | undefined, fallback = '—'): string => {
+++    if (value === undefined || value === null || value === '') return fallback;
+++    if (typeof value === 'number') return num(value);
+++    const str = String(value);
+++    return str.charAt(0).toUpperCase() + str.slice(1);
+++  };
+++
+++  const features: string[] = [];
+++  const emailsCount = typeof plan.allowances.emails_per_month === 'number'
+++    ? `Free ${num(plan.allowances.emails_per_month)} emails included`
+++    : 'Custom email quota';
+++  features.push(emailsCount);
+++
+++  if (plan.allowances.whatsapp_included.description) {
+++    features.push(plan.allowances.whatsapp_included.description);
+++  }
+++
+++  if (typeof plan.limits.contacts === 'number') {
+++    features.push(`${num(plan.limits.contacts)} contacts`);
+++  } else {
+++    features.push('Custom contact limits');
+++  }
+++
+++  if (typeof plan.limits.users === 'number') {
+++    features.push(`${plan.limits.users} Team Member${plan.limits.users > 1 ? 's' : ''}`);
+++  } else {
+++    features.push(`${formatLimitValue(plan.limits.users, 'Unlimited')} Team Members`);
+++  }
+++
+++  if (typeof plan.limits.sender_emails === 'number') {
+++    features.push(`${num(plan.limits.sender_emails)} ${plan.limits.sender_emails === 1 ? 'Mailbox' : 'Mailboxes'}`);
+++  } else if (plan.limits.sender_emails) {
+++    features.push(`${formatLimitValue(plan.limits.sender_emails)} Mailboxes`);
+++  }
+++
+++  if (plan.slug === 'free') {
+++    features.push('Email & WhatsApp campaigns', 'Shared WhatsApp inbox', '1 signup form');
+++  } else if (plan.slug === 'starter') {
+++    features.push('Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
+++  } else if (plan.slug === 'growth') {
+++    features.push('Custom tracking domain', 'Everything in Starter', '5 cross-channel workflows', '10 drip sequences, 5 chatbots', 'Commerce: products, inventory, orders', 'API access');
+++  } else if (plan.slug === 'pro') {
+++    features.push('Custom tracking domain', 'Everything in Growth', 'Ads Manager & lead forms', 'Unlimited workflows & chatbots', 'Priority support');
+++  } else if (plan.slug === 'enterprise') {
+++    features.push('Custom tracking domain', 'Negotiated WhatsApp rates', 'Dedicated account manager', 'Custom onboarding & SLA');
+++  }
+++
+++  return features;
+++}
+++
+++export const PRICING_API_URL = 'https://api.sit.onedigilta.in/api/pricing';
+++
+++const pricingApiCache = new Map<Currency, ApiPricingResponse>();
+++
+++function extractPricingPayload(rawData: unknown): ApiPricingResponse | null {
+++  if (!rawData || typeof rawData !== 'object') return null;
+++  const candidate = rawData as Record<string, unknown>;
+++  if (Array.isArray(candidate.plans) && candidate.plans.length > 0) {
+++    return rawData as ApiPricingResponse;
+++  }
+++  if (
+++    candidate.data &&
+++    typeof candidate.data === 'object' &&
+++    Array.isArray((candidate.data as Record<string, unknown>).plans) &&
+++    ((candidate.data as Record<string, unknown>).plans as unknown[]).length > 0
+++  ) {
+++    return candidate.data as ApiPricingResponse;
+++  }
+++  return null;
+++}
+++
+++export function usePricingData(currency: Currency): {
+++  data: ApiPricingResponse | null;
+++  isLoading: boolean;
+++  isUsingFallback: boolean;
+++} {
+++  const [data, setData] = useState<ApiPricingResponse | null>(
+++    () => pricingApiCache.get(currency) ?? null
+++  );
+++  const [isLoading, setIsLoading] = useState<boolean>(
+++    () => !pricingApiCache.has(currency)
+++  );
+++  const [isUsingFallback, setIsUsingFallback] = useState<boolean>(false);
+++
+++  useEffect(() => {
+++    const cached = pricingApiCache.get(currency);
+++    if (cached) {
+++      setData(cached);
+++      setIsLoading(false);
+++      setIsUsingFallback(false);
+++      return;
+++    }
+++
+++    let isCancelled = false;
+++    let didTimeout = false;
+++    const controller = new AbortController();
+++    const timeoutId = window.setTimeout(() => {
+++      didTimeout = true;
+++      controller.abort();
+++    }, 8000);
+++
+++    const fetchPricing = async () => {
+++      setData(null);
+++      setIsLoading(true);
+++      setIsUsingFallback(false);
+++
+++      const fallback = currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA;
+++
+++      try {
+++        const response = await fetch(`${PRICING_API_URL}?currency=${currency}`, {
+++          signal: controller.signal
+++        });
+++
+++        if (!response.ok) {
+++          throw new Error(`Pricing API returned HTTP ${response.status}`);
+++        }
+++
+++        const rawJson: unknown = await response.json();
+++        const parsed = extractPricingPayload(rawJson);
+++
+++        if (!parsed) {
+++          throw new Error('Pricing API returned an invalid or empty payload');
+++        }
+++
+++        const normalized: ApiPricingResponse = {
+++          ...fallback,
+++          ...parsed,
+++          discounts: parsed.discounts ?? fallback.discounts,
+++          email_packs: Array.isArray(parsed.email_packs) && parsed.email_packs.length > 0
+++            ? parsed.email_packs
+++            : fallback.email_packs,
+++          addons: Array.isArray(parsed.addons) ? parsed.addons : fallback.addons,
+++          whatsapp_rate_card: Array.isArray(parsed.whatsapp_rate_card) && parsed.whatsapp_rate_card.length > 0
+++            ? parsed.whatsapp_rate_card
+++            : fallback.whatsapp_rate_card,
+++          rules: parsed.rules ?? fallback.rules
+++        };
+++
+++        if (!isCancelled) {
+++          pricingApiCache.set(currency, normalized);
+++          setData(normalized);
+++          setIsUsingFallback(false);
+++        }
+++      } catch (err) {
+++        if (isCancelled && !didTimeout) {
+++          return;
+++        }
+++        console.warn('Pricing API fetch failed, using fallback data:', err);
+++        if (!isCancelled) {
+++          setData(fallback);
+++          setIsUsingFallback(true);
+++        }
+++      } finally {
+++        window.clearTimeout(timeoutId);
+++        if (!isCancelled) {
+++          setIsLoading(false);
+++        }
+++      }
+++    };
+++
+++    fetchPricing();
+++
+++    return () => {
+++      isCancelled = true;
+++      window.clearTimeout(timeoutId);
+++      controller.abort();
+++    };
+++  }, [currency]);
+++
+++  return { data, isLoading, isUsingFallback };
+++}
++diff --git a/src/pages/CompanyPage.tsx b/src/pages/CompanyPage.tsx
++index 6216367..d762769 100644
++--- a/src/pages/CompanyPage.tsx
+++++ b/src/pages/CompanyPage.tsx
++@@ -205,3 +205,3 @@ export const CompanyPage: React.FC<CompanyPageProps> = ({ slug, onOpenModal }) =
++             <h3 className="text-xl font-bold">Ready to modernize your customer engagement?</h3>
++-            <p className="text-xs text-slate-400 mt-1">Get started with a 14-day free trial or speak with an architect.</p>
+++            <p className="text-xs text-slate-400 mt-1">Get started for free or speak with an architect.</p>
++           </div>
++diff --git a/src/pages/FeatureDetailPage.tsx b/src/pages/FeatureDetailPage.tsx
++index fcd0e9b..d2aba6a 100644
++--- a/src/pages/FeatureDetailPage.tsx
+++++ b/src/pages/FeatureDetailPage.tsx
++@@ -116,3 +116,2 @@ export const FeatureDetailPage: React.FC<FeatureDetailPageProps> = ({ slug, onOp
++             <div className="flex items-center justify-center gap-6 text-xs text-slate-500 font-medium">
++-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> 14-day free trial</span>
++               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> No credit card needed</span>
++@@ -433,3 +432,3 @@ export const FeatureDetailPage: React.FC<FeatureDetailPageProps> = ({ slug, onOp
++           <p className="text-base text-blue-100 max-w-2xl mx-auto mb-8">
++-            Start your 14-day free trial today. Connect in minutes with zero setup fees or long-term contracts.
+++            Start for free today. Connect in minutes with zero setup fees or long-term contracts.
++           </p>
++diff --git a/src/pages/PricingPage.tsx b/src/pages/PricingPage.tsx
++index 2962d41..e482ea5 100644
++--- a/src/pages/PricingPage.tsx
+++++ b/src/pages/PricingPage.tsx
++@@ -20,2 +20,15 @@ import { ModalType } from '../types';
++ import { useRouter } from '../router/RouterContext';
+++import {
+++  PlanId,
+++  CalcPlanId,
+++  BillingInterval,
+++  Currency,
+++  ApiPlanDto,
+++  ApiPricingResponse,
+++  INITIAL_INR_DATA,
+++  INITIAL_USD_DATA,
+++  detectDefaultCurrency,
+++  getPlanFeatures,
+++  usePricingData
+++} from '../data/pricingData';
++ 
++@@ -70,385 +83,2 @@ interface PricingPageProps {
++ 
++-type PlanId = 'free' | 'starter' | 'growth' | 'pro' | 'enterprise';
++-type CalcPlanId = 'free' | 'starter' | 'growth' | 'pro';
++-type BillingInterval = 'monthly' | 'quarterly' | 'yearly';
++-type Currency = 'USD' | 'INR';
++-
++-// API Interfaces
++-interface ApiPlanPricingTier {
++-  payable: number;
++-  effective_monthly: number;
++-  discount_percentage: number;
++-  billing_months?: number;
++-  formatted: string;
++-}
++-
++-interface ApiPlanDto {
++-  name: string;
++-  slug: PlanId;
++-  visible?: boolean;
++-  description: string;
++-  is_custom: boolean;
++-  limits: {
++-    users: number | string;
++-    contacts: number | string;
++-    domains: number | string;
++-    sender_emails?: number | string;
++-  };
++-  allowances: {
++-    emails_per_month: number | string;
++-    whatsapp_included: {
++-      type: string;
++-      amount?: number;
++-      count?: number;
++-      currency?: string;
++-      is_one_time?: boolean;
++-      validity_days?: number;
++-      destination?: string;
++-      description: string;
++-    };
++-  };
++-  pricing: {
++-    monthly: ApiPlanPricingTier | null;
++-    quarterly: ApiPlanPricingTier | null;
++-    yearly: ApiPlanPricingTier | null;
++-    is_custom?: boolean;
++-    contact_sales?: boolean;
++-  };
++-}
++-
++-interface ApiEmailPackDto {
++-  credits: number;
++-  price: number;
++-  currency: string;
++-  formatted_price: string;
++-  validity_months: number;
++-}
++-
++-interface ApiAddonDto {
++-  addon_key: string;
++-  name: string;
++-  description: string;
++-  price: number;
++-  currency: string;
++-  billing_interval: string;
++-  unit: string;
++-  applicable_plan: string | null;
++-  formatted_price: string;
++-}
++-
++-interface ApiWhatsAppRateDto {
++-  feature_type: string;
++-  category: string;
++-  rate_per_message: number;
++-  currency: string;
++-  description: string;
++-}
++-
++-interface ApiRulesDto {
++-  free_service_messages_monthly: number;
++-  inbound_messages_free: boolean;
++-  email_pack_validity_months: number;
++-  free_whatsapp_bonus_validity_days: number;
++-}
++-
++-interface ApiPricingResponse {
++-  currency: string;
++-  currency_symbol: string;
++-  discounts: {
++-    quarterly_percentage: number;
++-    yearly_percentage: number;
++-  };
++-  plans: ApiPlanDto[];
++-  email_packs: ApiEmailPackDto[];
++-  addons: ApiAddonDto[];
++-  whatsapp_rate_card: ApiWhatsAppRateDto[];
++-  rules: ApiRulesDto;
++-}
++-
++-// Fallback initial data for INR
++-const INITIAL_INR_DATA: ApiPricingResponse = {
++-  currency: "INR",
++-  currency_symbol: "₹",
++-  discounts: { quarterly_percentage: 5, yearly_percentage: 10 },
++-  plans: [
++-    {
++-      name: "Free",
++-      slug: "free",
++-      visible: true,
++-      description: "Try for free. No credit card required",
++-      is_custom: false,
++-      limits: { users: 1, contacts: 500, domains: 1, sender_emails: 1 },
++-      allowances: {
++-        emails_per_month: 500,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 50,
++-          currency: "INR",
++-          is_one_time: true,
++-          validity_days: 90,
++-          description: "Free WhatsApp ₹50 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "₹0/month" },
++-        quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "₹0/quarter (₹0/mo)" },
++-        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "₹0/year (₹0/mo)" }
++-      }
++-    },
++-    {
++-      name: "Starter",
++-      slug: "starter",
++-      visible: true,
++-      description: "Start your journey",
++-      is_custom: false,
++-      limits: { users: 1, contacts: 2500, domains: 1, sender_emails: 2 },
++-      allowances: {
++-        emails_per_month: 1000,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 100,
++-          currency: "INR",
++-          is_one_time: false,
++-          description: "Free WhatsApp ₹100 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 1499, effective_monthly: 1499, discount_percentage: 0, formatted: "₹1,499/month" },
++-        quarterly: { payable: 4272, effective_monthly: 1424, discount_percentage: 5, billing_months: 3, formatted: "₹4,272/quarter (₹1,424/mo)" },
++-        yearly: { payable: 16188, effective_monthly: 1349, discount_percentage: 10, billing_months: 12, formatted: "₹16,188/year (₹1,349/mo)" }
++-      }
++-    },
++-    {
++-      name: "Growth",
++-      slug: "growth",
++-      visible: true,
++-      description: "Boost your business",
++-      is_custom: false,
++-      limits: { users: 2, contacts: 10000, domains: 3, sender_emails: 5 },
++-      allowances: {
++-        emails_per_month: 15000,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 500,
++-          currency: "INR",
++-          is_one_time: false,
++-          description: "Free WhatsApp ₹500 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 3999, effective_monthly: 3999, discount_percentage: 0, formatted: "₹3,999/month" },
++-        quarterly: { payable: 11397, effective_monthly: 3799, discount_percentage: 5, billing_months: 3, formatted: "₹11,397/quarter (₹3,799/mo)" },
++-        yearly: { payable: 43188, effective_monthly: 3599, discount_percentage: 10, billing_months: 12, formatted: "₹43,188/year (₹3,599/mo)" }
++-      }
++-    },
++-    {
++-      name: "Pro",
++-      slug: "pro",
++-      visible: true,
++-      description: "Grow your business",
++-      is_custom: false,
++-      limits: { users: 4, contacts: 50000, domains: 10, sender_emails: 15 },
++-      allowances: {
++-        emails_per_month: 50000,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 1000,
++-          currency: "INR",
++-          is_one_time: false,
++-          description: "Free WhatsApp ₹1,000 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 7999, effective_monthly: 7999, discount_percentage: 0, formatted: "₹7,999/month" },
++-        quarterly: { payable: 22797, effective_monthly: 7599, discount_percentage: 5, billing_months: 3, formatted: "₹22,797/quarter (₹7,599/mo)" },
++-        yearly: { payable: 86388, effective_monthly: 7199, discount_percentage: 10, billing_months: 12, formatted: "₹86,388/year (₹7,199/mo)" }
++-      }
++-    },
++-    {
++-      name: "Enterprise",
++-      slug: "enterprise",
++-      visible: true,
++-      description: "High volume, custom terms",
++-      is_custom: true,
++-      limits: { users: "unlimited", contacts: "custom", domains: "unlimited", sender_emails: "unlimited" },
++-      allowances: {
++-        emails_per_month: "custom",
++-        whatsapp_included: {
++-          type: "custom",
++-          is_one_time: false,
++-          description: "Custom per contract"
++-        }
++-      },
++-      pricing: { is_custom: true, contact_sales: true, monthly: null, quarterly: null, yearly: null }
++-    }
++-  ],
++-  email_packs: [
++-    { credits: 10000, price: 1200.0, currency: "INR", formatted_price: "₹1,200", validity_months: 12 },
++-    { credits: 50000, price: 5000.0, currency: "INR", formatted_price: "₹5,000", validity_months: 12 },
++-    { credits: 100000, price: 8000.0, currency: "INR", formatted_price: "₹8,000", validity_months: 12 },
++-    { credits: 500000, price: 30000.0, currency: "INR", formatted_price: "₹30,000", validity_months: 12 }
++-  ],
++-  addons: [
++-    // { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 300.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹300" },
++-    // { addon_key: "EXTRA_CONTACTS_10K", name: "Extra 10,000 Contacts", description: "Increase workspace contact limit by 10,000", price: 500.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹500" },
++-    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 200, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹200" },
++-    { addon_key: "SENDING_EMAIL", name: "Additional Sending Emails", description: "Add 1 additional sender email address", price: 150, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹150" },
++-    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 999, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "₹999" },
++-    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 4000, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹4,000" }
++-    // { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.1, currency: "INR", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "₹0.10" }
++-  ],
++-  whatsapp_rate_card: [
++-    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.98, currency: "INR", description: "WhatsApp Marketing conversation (1 credit per conversation)" },
++-    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message (1 credit per message)" },
++-    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Authentication OTP (1 credit per OTP)" },
++-    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service/Inbound conversation" }
++-  ],
++-  rules: {
++-    free_service_messages_monthly: 1000,
++-    inbound_messages_free: true,
++-    email_pack_validity_months: 12,
++-    free_whatsapp_bonus_validity_days: 90
++-  }
++-};
++-
++-// Fallback initial data for USD
++-const INITIAL_USD_DATA: ApiPricingResponse = {
++-  currency: "USD",
++-  currency_symbol: "$",
++-  discounts: { quarterly_percentage: 5, yearly_percentage: 10 },
++-  plans: [
++-    {
++-      name: "Free",
++-      slug: "free",
++-      description: "Try for free. No credit card required",
++-      is_custom: false,
++-      limits: { users: 1, contacts: 500, domains: "Shared only" },
++-      allowances: {
++-        emails_per_month: 500,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 1.0,
++-          currency: "USD",
++-          is_one_time: true,
++-          validity_days: 90,
++-          description: "WhatsApp $1 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "$0/month" },
++-        quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "$0/quarter ($0/mo)" },
++-        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "$0/year ($0/mo)" }
++-      }
++-    },
++-    {
++-      name: "Starter",
++-      slug: "starter",
++-      description: "Start your journey",
++-      is_custom: false,
++-      limits: { users: 1, contacts: 2500, domains: 1 },
++-      allowances: {
++-        emails_per_month: 1000,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 2.0,
++-          currency: "USD",
++-          is_one_time: false,
++-          description: "WhatsApp $2 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 45, effective_monthly: 45, discount_percentage: 0, formatted: "$45/month" },
++-        quarterly: { payable: 129, effective_monthly: 43, discount_percentage: 5, billing_months: 3, formatted: "$129/quarter ($43/mo)" },
++-        yearly: { payable: 492, effective_monthly: 41, discount_percentage: 10, billing_months: 12, formatted: "$492/year ($41/mo)" }
++-      }
++-    },
++-    {
++-      name: "Growth",
++-      slug: "growth",
++-      description: "Boost your business",
++-      is_custom: false,
++-      limits: { users: 2, contacts: 10000, domains: 3 },
++-      allowances: {
++-        emails_per_month: 15000,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 10.0,
++-          currency: "USD",
++-          is_one_time: false,
++-          description: "WhatsApp $10 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 99, effective_monthly: 99, discount_percentage: 0, formatted: "$99/month" },
++-        quarterly: { payable: 282, effective_monthly: 94, discount_percentage: 5, billing_months: 3, formatted: "$282/quarter ($94/mo)" },
++-        yearly: { payable: 1068, effective_monthly: 89, discount_percentage: 10, billing_months: 12, formatted: "$1,068/year ($89/mo)" }
++-      }
++-    },
++-    {
++-      name: "Pro",
++-      slug: "pro",
++-      description: "Grow your business",
++-      is_custom: false,
++-      limits: { users: 4, contacts: 50000, domains: 10 },
++-      allowances: {
++-        emails_per_month: 50000,
++-        whatsapp_included: {
++-          type: "credit",
++-          amount: 20.0,
++-          currency: "USD",
++-          is_one_time: false,
++-          description: "WhatsApp $20 credit"
++-        }
++-      },
++-      pricing: {
++-        monthly: { payable: 299, effective_monthly: 299, discount_percentage: 0, formatted: "$299/month" },
++-        quarterly: { payable: 852, effective_monthly: 284, discount_percentage: 5, billing_months: 3, formatted: "$852/quarter ($284/mo)" },
++-        yearly: { payable: 3228, effective_monthly: 269, discount_percentage: 10, billing_months: 12, formatted: "$3,228/year ($269/mo)" }
++-      }
++-    },
++-    {
++-      name: "Enterprise",
++-      slug: "enterprise",
++-      description: "High volume, custom terms",
++-      is_custom: true,
++-      limits: { users: "unlimited", contacts: "custom", domains: "unlimited" },
++-      allowances: {
++-        emails_per_month: "custom",
++-        whatsapp_included: {
++-          type: "custom",
++-          is_one_time: false,
++-          description: "Custom per contract"
++-        }
++-      },
++-      pricing: { is_custom: true, contact_sales: true, monthly: null, quarterly: null, yearly: null }
++-    }
++-  ],
++-  email_packs: [
++-    { credits: 10000, price: 20.0, currency: "USD", formatted_price: "$20", validity_months: 12 },
++-    { credits: 50000, price: 80.0, currency: "USD", formatted_price: "$80", validity_months: 12 },
++-    { credits: 100000, price: 120.0, currency: "USD", formatted_price: "$120", validity_months: 12 },
++-    { credits: 500000, price: 450.0, currency: "USD", formatted_price: "$450", validity_months: 12 }
++-  ],
++-  addons: [
++-    { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 5.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$5" },
++-    // { addon_key: "EXTRA_CONTACTS_10K", name: "Extra 10,000 Contacts", description: "Increase workspace contact limit by 10,000", price: 10.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$10" },
++-    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 8.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$8" },
++-    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 25.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "$25" },
++-    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 60.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$60" },
++-    { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.0, currency: "USD", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "$0.00" }
++-  ],
++-  whatsapp_rate_card: [
++-    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.01, currency: "USD", description: "WhatsApp Marketing conversation" },
++-    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Utility message" },
++-    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Authentication OTP" },
++-    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Service  replies (after 1,000 free a month)" }
++-  ],
++-  rules: {
++-    free_service_messages_monthly: 1000,
++-    inbound_messages_free: true,
++-    email_pack_validity_months: 12,
++-    free_whatsapp_bonus_validity_days: 90
++-  }
++-};
++-
++ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++@@ -473,30 +103,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++   // Currency state - default auto-detects non-Indian users as USD
++-  const [currency, setCurrency] = useState<Currency>(() => {
++-    try {
++-      if (typeof window !== 'undefined') {
++-        const params = new URLSearchParams(window.location.search);
++-        const currParam = params.get('currency')?.toUpperCase();
++-        if (currParam === 'USD' || currParam === 'INR') {
++-          return currParam as Currency;
++-        }
++-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
++-        if (tz.toLowerCase().includes('kolkata') || tz.toLowerCase().includes('calcutta') || tz.toLowerCase().includes('india')) {
++-          return 'INR';
++-        }
++-        const lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
++-        if (lang.toLowerCase().includes('in')) {
++-          return 'INR';
++-        }
++-      }
++-    } catch {
++-      // fallback
++-    }
++-    return 'USD';
++-  });
+++  const [currency, setCurrency] = useState<Currency>(detectDefaultCurrency);
++ 
++-  // API State
++-  const [apiData, setApiData] = useState<ApiPricingResponse>(() =>
++-    currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA
++-  );
++-  const [isLoadingApi, setIsLoadingApi] = useState<boolean>(false);
+++  // API State (fetches live API; uses static fallback only if API fails)
+++  const { data: rawApiData, isLoading: isLoadingApi } = usePricingData(currency);
+++  const apiData: ApiPricingResponse = rawApiData ?? (currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA);
++ 
++@@ -616,100 +223,2 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++ 
++-  // Fetch Pricing Data from API: https://api.sit.onedigilta.in/api/pricing with full offline fallback
++-  useEffect(() => {
++-    const controller = new AbortController();
++-    const fetchPricing = async () => {
++-      setIsLoadingApi(true);
++-      try {
++-        const url = `https://api.sit.onedigilta.in111/api/pricing?currency=${currency}`;
++-        const response = await fetch(url, { signal: controller.signal });
++-        if (response.ok) {
++-          const rawData = await response.json();
++-          // Support both direct object and wrapped { data: ... }
++-          const data: ApiPricingResponse = (rawData && rawData.plans && Array.isArray(rawData.plans))
++-            ? rawData
++-            : (rawData && rawData.data && Array.isArray(rawData.data.plans))
++-              ? rawData.data
++-              : null;
++-
++-          if (data && data.plans && Array.isArray(data.plans)) {
++-            // Commented out hardcoded plan limit overrides so API plan limits are used dynamically:
++-            // const freePlan = data.plans.find(p => p.slug === 'free');
++-            // if (freePlan) {
++-            //   freePlan.limits.domains = 'Shared only';
++-            // }
++-            // const starterPlan = data.plans.find(p => p.slug === 'starter');
++-            // if (starterPlan) {
++-            //   starterPlan.limits.domains = 1;
++-            // }
++-            // const growthPlan = data.plans.find(p => p.slug === 'growth');
++-            // if (growthPlan) {
++-            //   growthPlan.limits.users = 2;
++-            //   growthPlan.limits.domains = 3;
++-            // }
++-            // const proPlan = data.plans.find(p => p.slug === 'pro');
++-            // if (proPlan) {
++-            //   proPlan.limits.users = 4;
++-            //   proPlan.limits.domains = 10;
++-            // }
++-            // const enterprisePlan = data.plans.find(p => p.slug === 'enterprise');
++-            // if (enterprisePlan) {
++-            //   enterprisePlan.limits.users = 'unlimited';
++-            //   enterprisePlan.limits.domains = 'unlimited';
++-            // }
++-
++-            // Use mock data for whatsapp_rate_card instead of API whatsapp_rate_card
++-            data.whatsapp_rate_card =
++-              data.currency === 'USD' || currency === 'USD'
++-                ? INITIAL_USD_DATA.whatsapp_rate_card
++-                : INITIAL_INR_DATA.whatsapp_rate_card;
++-
++-            // Commented out hardcoded addon injection/override so API addons are rendered as-is:
++-            // const extraDomainAddon: ApiAddonDto = {
++-            //   addon_key: "EXTRA_DOMAIN",
++-            //   name: "Custom Sending Domain",
++-            //   description: "Add 1 additional email sending domain with custom DNS & tracking",
++-            //   price: (data.currency === 'USD' || currency === 'USD') ? 5.0 : 300.0,
++-            //   currency: (data.currency === 'USD' || currency === 'USD') ? 'USD' : 'INR',
++-            //   billing_interval: "MONTHLY",
++-            //   unit: "per month",
++-            //   applicable_plan: null,
++-            //   formatted_price: (data.currency === 'USD' || currency === 'USD') ? '$5' : '₹300'
++-            // };
++-            // if (data.addons) {
++-            //   if (!data.addons.some(a => a.addon_key === 'EXTRA_DOMAIN')) {
++-            //     data.addons = [extraDomainAddon, ...data.addons];
++-            //   }
++-            //   data.addons = data.addons.map(addon => {
++-            //     if (addon.addon_key === 'EXTRA_USER') {
++-            //       return { ...addon, name: 'Extra Team Member' };
++-            //     }
++-            //     return addon;
++-            //   });
++-            // }
++-
++-            setApiData(data);
++-            return;
++-          }
++-        }
++-        // Fallback to static data if API response is not ok
++-        setApiData(currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA);
++-      } catch (err: any) {
++-        if (err.name === 'AbortError') {
++-          // Do not overwrite state if request was aborted
++-          return;
++-        }
++-        console.warn('Pricing API fetch failed, using fallback:', err);
++-        // Fallback to static data on network error, CORS, or timeout
++-        setApiData(currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA);
++-      } finally {
++-        if (!controller.signal.aborted) {
++-          setIsLoadingApi(false);
++-        }
++-      }
++-    };
++-
++-    fetchPricing();
++-    return () => controller.abort();
++-  }, [currency]);
++-
++   // Read rates from API response
++@@ -813,50 +322,2 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++ 
++-  // Plan Features List builder
++-  const getPlanFeatures = (plan: ApiPlanDto): string[] => {
++-    const features: string[] = [];
++-    const emailsCount = typeof plan.allowances.emails_per_month === 'number'
++-      ? `Free ${num(plan.allowances.emails_per_month)} emails included`
++-      : 'Custom email quota';
++-    features.push(emailsCount);
++-
++-    if (plan.allowances.whatsapp_included.description) {
++-      features.push(plan.allowances.whatsapp_included.description);
++-    }
++-
++-    if (typeof plan.limits.contacts === 'number') {
++-      features.push(`${num(plan.limits.contacts)} contacts`);
++-    } else {
++-      features.push('Custom contact limits');
++-    }
++-
++-    if (typeof plan.limits.users === 'number') {
++-      features.push(`${plan.limits.users} Team Member${plan.limits.users > 1 ? 's' : ''}`);
++-    } else {
++-      features.push(`${formatLimitValue(plan.limits.users, 'Unlimited')} Team Members`);
++-    }
++-
++-    const formatCountFeature = (val: number | string | undefined, singular: string, plural: string) => {
++-      if (typeof val === 'number') return `${num(val)} ${val === 1 ? singular : plural}`;
++-      if (val) return `${formatLimitValue(val)} ${plural}`;
++-      return null;
++-    };
++-
++-    const mailboxFeature = formatCountFeature(plan.limits.sender_emails, 'Mailbox', 'Mailboxes');
++-    if (mailboxFeature) features.push(mailboxFeature);
++-
++-    if (plan.slug === 'free') {
++-      features.push('Email & WhatsApp campaigns', 'Shared WhatsApp inbox', '1 signup form');
++-    } else if (plan.slug === 'starter') {
++-      features.push('Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
++-    } else if (plan.slug === 'growth') {
++-      features.push('Custom tracking domain', 'Everything in Starter', '5 cross-channel workflows', '10 drip sequences, 5 chatbots', 'Commerce: products, inventory, orders', 'API access');
++-    } else if (plan.slug === 'pro') {
++-      features.push('Custom tracking domain', 'Everything in Growth', 'Ads Manager & lead forms', 'Unlimited workflows & chatbots', 'Priority support');
++-    } else if (plan.slug === 'enterprise') {
++-      features.push('Custom tracking domain', 'Negotiated WhatsApp rates', 'Dedicated account manager', 'Custom onboarding & SLA');
++-    }
++-
++-    return features;
++-  };
++-
++   // Handle URL deep linking (e.g. ?plan=growth&emails=60000&mkt=8000&util=3000&billing=quarterly&currency=USD#calculator)
++@@ -1293,2 +754,25 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++       <section id="plans" className="scroll-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+++        {isLoadingApi || !rawApiData ? (
+++          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 items-stretch" aria-busy="true" aria-label="Loading pricing plans">
+++            {[0, 1, 2, 3, 4].map((idx) => (
+++              <div key={idx} className="bg-white rounded-2xl p-6 border border-zinc-200 animate-pulse flex flex-col justify-between min-h-[460px]">
+++                <div className="space-y-4">
+++                  <div className="h-5 w-24 bg-zinc-200 rounded" />
+++                  <div className="h-4 w-36 bg-zinc-100 rounded" />
+++                  <div className="pt-2 border-t border-zinc-100 space-y-2">
+++                    <div className="h-9 w-28 bg-zinc-200 rounded" />
+++                    <div className="h-3.5 w-32 bg-zinc-100 rounded" />
+++                  </div>
+++                  <div className="h-10 w-full bg-zinc-200 rounded-xl" />
+++                  <div className="space-y-2 pt-2">
+++                    {[0, 1, 2, 3, 4, 5].map((line) => (
+++                      <div key={line} className="h-3 bg-zinc-100 rounded" />
+++                    ))}
+++                  </div>
+++                </div>
+++                <div className="h-4 w-full bg-zinc-100 rounded mt-4" />
+++              </div>
+++            ))}
+++          </div>
+++        ) : (
++         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 items-stretch">
++@@ -1299,3 +783,3 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++             const pricing = getPlanPricing(plan.slug);
++-            const features = getPlanFeatures(plan);
+++            const features = getPlanFeatures(plan, currency === 'USD' || apiData.currency === 'USD' ? 'USD' : 'INR');
++ 
++@@ -1435,2 +919,3 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
++         </div>
+++        )}
++ 
+diff --git a/package.json b/package.json
+index c055494..f6b1892 100644
+--- a/package.json
++++ b/package.json
+@@ -7,3 +7,4 @@
+     "dev": "vite --port=3000 --host=0.0.0.0",
+-    "build": "vite build",
++    "sync:resources": "tsx scripts/sync-resources-seo.ts",
++    "build": "tsx scripts/sync-resources-seo.ts && vite build",
+     "preview": "vite preview",
+diff --git a/public/llms-full.txt b/public/llms-full.txt
+index 267deb4..9914669 100644
+--- a/public/llms-full.txt
++++ b/public/llms-full.txt
+@@ -54 +54,11 @@
+   A: Yes. Starter includes 1 custom sending domain, Growth includes 3 domains, Pro includes 10 domains, and Enterprise includes unlimited domains. Additional sending domains can be added as an add-on for $5/month (₹300/month).
++
++<!-- RESOURCES:START -->
++## Resources Hub
++
++- [Resources Hub](https://cocoonmail.com/resources): Filterable library of Cocoonmail guides, video walkthroughs, and customer case studies.
++- [Growth Guides](https://cocoonmail.com/resources/guides): Playbooks on WhatsApp commerce, Email deliverability, and lifecycle automation.
++- [Video Tutorials](https://cocoonmail.com/resources/videos): Walkthroughs and product tutorials for campaigns, flows, and Meta catalog sync.
++- [Template Sandbox](https://cocoonmail.com/resources/templates): Interactive builder and pre-approved templates for Email and WhatsApp.
++- [Case Studies](https://cocoonmail.com/resources/case-studies): Verified customer outcomes and omni-channel benchmarks.
++<!-- RESOURCES:END -->
+diff --git a/public/llms.txt b/public/llms.txt
+index ec24c52..7f37f2a 100644
+--- a/public/llms.txt
++++ b/public/llms.txt
+@@ -41 +41,11 @@ Full details: [Cocoonmail Pricing](https://cocoonmail.com/pricing)
+ - [Full Context & AI Documentation](https://cocoonmail.com/llms-full.txt)
++
++<!-- RESOURCES:START -->
++## Resources Hub
++
++- [Resources Hub](https://cocoonmail.com/resources): Filterable library of Cocoonmail guides, video walkthroughs, and customer case studies.
++- [Growth Guides](https://cocoonmail.com/resources/guides): Playbooks on WhatsApp commerce, Email deliverability, and lifecycle automation.
++- [Video Tutorials](https://cocoonmail.com/resources/videos): Walkthroughs and product tutorials for campaigns, flows, and Meta catalog sync.
++- [Template Sandbox](https://cocoonmail.com/resources/templates): Interactive builder and pre-approved templates for Email and WhatsApp.
++- [Case Studies](https://cocoonmail.com/resources/case-studies): Verified customer outcomes and omni-channel benchmarks.
++<!-- RESOURCES:END -->
+diff --git a/public/sitemap.xml b/public/sitemap.xml
+index 0450b9d..c354dec 100644
+--- a/public/sitemap.xml
++++ b/public/sitemap.xml
+@@ -172,5 +172,17 @@
+   <!-- Resources -->
++  <url>
++    <loc>https://cocoonmail.com/resources</loc>
++    <lastmod>2026-12-10</lastmod>
++    <changefreq>weekly</changefreq>
++    <priority>0.7</priority>
++  </url>
+   <url>
+     <loc>https://cocoonmail.com/resources/guides</loc>
+-    <lastmod>2026-11-16</lastmod>
++    <lastmod>2026-12-10</lastmod>
++    <changefreq>weekly</changefreq>
++    <priority>0.7</priority>
++  </url>
++  <url>
++    <loc>https://cocoonmail.com/resources/videos</loc>
++    <lastmod>2026-12-10</lastmod>
+     <changefreq>weekly</changefreq>
+@@ -180,3 +192,3 @@
+     <loc>https://cocoonmail.com/resources/templates</loc>
+-    <lastmod>2026-11-16</lastmod>
++    <lastmod>2026-12-10</lastmod>
+     <changefreq>weekly</changefreq>
+@@ -186,3 +198,3 @@
+     <loc>https://cocoonmail.com/resources/case-studies</loc>
+-    <lastmod>2026-11-16</lastmod>
++    <lastmod>2026-12-10</lastmod>
+     <changefreq>weekly</changefreq>
+diff --git a/scripts/sync-resources-seo.ts b/scripts/sync-resources-seo.ts
+new file mode 100644
+index 0000000..9ed8d8e
+--- /dev/null
++++ b/scripts/sync-resources-seo.ts
+@@ -0,0 +1,111 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { resources, getResourcePath } from '../src/data/resourcesData';
++
++const __filename = fileURLToPath(import.meta.url);
++const __dirname = path.dirname(__filename);
++const publicDir = path.resolve(__dirname, '..', 'public');
++
++const BASE_URL = 'https://cocoonmail.com';
++const TODAY = '2026-12-10';
++
++const publishedItems = resources.filter(
++  (item) => !item.isSample && (item.type === 'guide' || item.type === 'video')
++);
++
++function buildSitemapResourcesBlock(): string {
++  const staticResourcePaths = [
++    '/resources',
++    '/resources/guides',
++    '/resources/videos',
++    '/resources/templates',
++    '/resources/case-studies'
++  ];
++
++  const staticEntries = staticResourcePaths.map(
++    (route) => `  <url>
++    <loc>${BASE_URL}${route}</loc>
++    <lastmod>${TODAY}</lastmod>
++    <changefreq>weekly</changefreq>
++    <priority>0.7</priority>
++  </url>`
++  );
++
++  const detailEntries = publishedItems.map((item) => {
++    const itemPath = getResourcePath(item);
++    const lastmod = item.updatedAt || item.publishedAt || TODAY;
++    return `  <url>
++    <loc>${BASE_URL}${itemPath}</loc>
++    <lastmod>${lastmod}</lastmod>
++    <changefreq>monthly</changefreq>
++    <priority>0.6</priority>
++  </url>`;
++  });
++
++  return [
++    '  <!-- Resources -->',
++    ...staticEntries,
++    ...detailEntries
++  ].join('\n');
++}
++
++function buildLlmsResourcesSection(): string {
++  const lines = [
++    '<!-- RESOURCES:START -->',
++    '## Resources Hub',
++    '',
++    `- [Resources Hub](${BASE_URL}/resources): Filterable library of Cocoonmail guides, video walkthroughs, and customer case studies.`,
++    `- [Growth Guides](${BASE_URL}/resources/guides): Playbooks on WhatsApp commerce, Email deliverability, and lifecycle automation.`,
++    `- [Video Tutorials](${BASE_URL}/resources/videos): Walkthroughs and product tutorials for campaigns, flows, and Meta catalog sync.`,
++    `- [Template Sandbox](${BASE_URL}/resources/templates): Interactive builder and pre-approved templates for Email and WhatsApp.`,
++    `- [Case Studies](${BASE_URL}/resources/case-studies): Verified customer outcomes and omni-channel benchmarks.`
++  ];
++
++  for (const item of publishedItems) {
++    lines.push(
++      `- [${item.title}](${BASE_URL}${getResourcePath(item)}): ${item.summary}`
++    );
++  }
++
++  lines.push('<!-- RESOURCES:END -->');
++  return lines.join('\n');
++}
++
++function syncSitemap(): void {
++  const sitemapPath = path.join(publicDir, 'sitemap.xml');
++  const content = fs.readFileSync(sitemapPath, 'utf8');
++  const replacement = buildSitemapResourcesBlock() + '\n\n  <!-- Company -->';
++  const pattern = /  <!-- Resources -->[\s\S]*?  <!-- Company -->/;
++
++  if (!pattern.test(content)) {
++    throw new Error('Could not find <!-- Resources --> ... <!-- Company --> block in public/sitemap.xml');
++  }
++
++  const updated = content.replace(pattern, replacement);
++  fs.writeFileSync(sitemapPath, updated, 'utf8');
++}
++
++function syncMarkdownFile(fileName: string): void {
++  const filePath = path.join(publicDir, fileName);
++  const content = fs.readFileSync(filePath, 'utf8');
++  const section = buildLlmsResourcesSection();
++  const markerPattern = /<!-- RESOURCES:START -->[\s\S]*?<!-- RESOURCES:END -->/;
++
++  let updated: string;
++  if (markerPattern.test(content)) {
++    updated = content.replace(markerPattern, section);
++  } else {
++    updated = `${content.trimEnd()}\n\n${section}\n`;
++  }
++
++  fs.writeFileSync(filePath, updated, 'utf8');
++}
++
++syncSitemap();
++syncMarkdownFile('llms.txt');
++syncMarkdownFile('llms-full.txt');
++
++console.log(
++  `Synced Resources discovery files (published detail items: ${publishedItems.length}, excluded sample items: ${resources.filter((r) => r.isSample).length}).`
++);
+diff --git a/src/App.tsx b/src/App.tsx
+index 9d7fbf0..2224f10 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -79,7 +79,12 @@ function AppContent() {
+ 
+-    // 6. Resources Routes: /resources or /resources/:slug
+-    if (currentPath.startsWith('/resources')) {
+-      const parts = currentPath.split('/');
+-      const slug = parts[2] || '';
+-      return <ResourcesPage slug={slug} onOpenModal={handleOpenModal} />;
++    // 6. Resources Routes: /resources, /resources/:slug, /resources/:slug/:itemSlug
++    if (currentPath === '/resources' || currentPath.startsWith('/resources/')) {
++      const cleanPath = currentPath.split('?')[0].split('#')[0];
++      const parts = cleanPath.split('/').filter(Boolean);
++      if (parts.length > 3) {
++        return <HomePage onOpenModal={handleOpenModal} />;
++      }
++      const slug = parts[1] || '';
++      const itemSlug = parts[2] || '';
++      return <ResourcesPage slug={slug} itemSlug={itemSlug} onOpenModal={handleOpenModal} />;
+     }
+diff --git a/src/components/layout/Navbar.tsx b/src/components/layout/Navbar.tsx
+index 7b3eb66..0086bd0 100644
+--- a/src/components/layout/Navbar.tsx
++++ b/src/components/layout/Navbar.tsx
+@@ -26,3 +26,4 @@ import {
+   FileText,
+-  Users
++  Users,
++  PlayCircle
+ } from 'lucide-react';
+@@ -50,2 +51,5 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
+   const handleLinkClick = (e: React.MouseEvent, path: string) => {
++    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
++      return;
++    }
+     e.preventDefault();
+@@ -385,2 +389,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
+                   <div className="absolute top-full left-0 w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-150">
++                    <a href="/resources" onClick={(e) => handleLinkClick(e, '/resources')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
++                      <BookOpen className="w-4 h-4 text-slate-700" />
++                      <div>
++                        <div className="text-xs font-semibold text-slate-800">All Resources</div>
++                        <div className="text-[10px] text-slate-400">Guides, videos &amp; customer stories</div>
++                      </div>
++                    </a>
+                     <a href="/resources/guides" onClick={(e) => handleLinkClick(e, '/resources/guides')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
+@@ -389,3 +400,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
+                         <div className="text-xs font-semibold text-slate-800">Growth Guides</div>
+-                        <div className="text-[10px] text-slate-400">Playbooks on deliverability & WhatsApp</div>
++                        <div className="text-[10px] text-slate-400">Playbooks on deliverability &amp; WhatsApp</div>
++                      </div>
++                    </a>
++                    <a href="/resources/videos" onClick={(e) => handleLinkClick(e, '/resources/videos')} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-slate-50">
++                      <PlayCircle className="w-4 h-4 text-indigo-600" />
++                      <div>
++                        <div className="text-xs font-semibold text-slate-800">Videos</div>
++                        <div className="text-[10px] text-slate-400">Walkthroughs and product tutorials</div>
+                       </div>
+@@ -396,3 +414,3 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
+                         <div className="text-xs font-semibold text-slate-800">Template Sandbox</div>
+-                        <div className="text-[10px] text-slate-400">Interactive builder & pre-approved chips</div>
++                        <div className="text-[10px] text-slate-400">Interactive builder &amp; pre-approved chips</div>
+                       </div>
+@@ -519,2 +537,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
+ 
++          <div className="pt-2 border-t border-slate-100 space-y-1">
++            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">Resources</div>
++            <a href="/resources" onClick={(e) => handleLinkClick(e, '/resources')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">All Resources</a>
++            <a href="/resources/guides" onClick={(e) => handleLinkClick(e, '/resources/guides')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">Growth Guides</a>
++            <a href="/resources/videos" onClick={(e) => handleLinkClick(e, '/resources/videos')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">
++              <span>Videos</span>
++              <span className="block text-[10px] text-slate-400">Walkthroughs and product tutorials</span>
++            </a>
++            <a href="/resources/templates" onClick={(e) => handleLinkClick(e, '/resources/templates')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">Template Sandbox</a>
++            <a href="/resources/case-studies" onClick={(e) => handleLinkClick(e, '/resources/case-studies')} className="block px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-600">Case Studies</a>
++          </div>
++
+           <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+diff --git a/src/components/resources/ResourceCard.tsx b/src/components/resources/ResourceCard.tsx
+new file mode 100644
+index 0000000..11ed377
+--- /dev/null
++++ b/src/components/resources/ResourceCard.tsx
+@@ -0,0 +1,111 @@
++import React from 'react';
++import { ArrowRight, BookOpen, Play, TrendingUp } from 'lucide-react';
++import { ResourceItem, getResourcePath } from '../../data/resourcesData';
++import { ResourceLink } from './ResourceLink';
++
++interface ResourceCardProps {
++  item: ResourceItem;
++}
++
++const TYPE_META = {
++  guide: {
++    pill: 'Guide',
++    cta: 'Read guide',
++    pillClass: 'bg-blue-50 text-blue-700 border-blue-200'
++  },
++  video: {
++    pill: 'Video',
++    cta: 'Watch video',
++    pillClass: 'bg-indigo-50 text-indigo-700 border-indigo-200'
++  },
++  'case-study': {
++    pill: 'Case study',
++    cta: 'Read case study',
++    pillClass: 'bg-violet-50 text-violet-700 border-violet-200'
++  }
++} as const;
++
++export const ResourceCard: React.FC<ResourceCardProps> = ({ item }) => {
++  const href = getResourcePath(item);
++  const meta = TYPE_META[item.type];
++  const secondaryMeta = item.type === 'video' ? item.level : item.readTime;
++
++  return (
++    <ResourceLink
++      href={href}
++      className="group rounded-2xl bg-white border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
++    >
++      <div>
++        {item.type === 'video' && (
++          <div className="relative aspect-video bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 flex items-center justify-center overflow-hidden">
++            {item.youtubeId ? (
++              <img
++                src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
++                alt={item.title}
++                loading="lazy"
++                className="w-full h-full object-cover opacity-90 group-hover:scale-[1.02] transition-transform duration-300"
++              />
++            ) : (
++              <div className="flex flex-col items-center gap-2 text-blue-100/90 px-4 text-center">
++                <div className="w-12 h-12 rounded-full bg-white/15 border border-white/25 flex items-center justify-center group-hover:bg-blue-600 group-hover:border-blue-500 transition-colors">
++                  <Play className="w-5 h-5 text-white fill-white ml-0.5" aria-hidden="true" />
++                </div>
++                <span className="text-xs font-medium text-blue-100">Product tutorial</span>
++              </div>
++            )}
++            {item.youtubeId && (
++              <div className="absolute inset-0 flex items-center justify-center bg-slate-950/20 group-hover:bg-slate-950/10 transition-colors">
++                <div className="w-12 h-12 rounded-full bg-blue-600/95 shadow-lg flex items-center justify-center">
++                  <Play className="w-5 h-5 text-white fill-white ml-0.5" aria-hidden="true" />
++                </div>
++              </div>
++            )}
++            {item.duration && (
++              <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-slate-950/85 text-white text-xs font-mono font-semibold">
++                {item.duration}
++              </span>
++            )}
++          </div>
++        )}
++
++        <div className="p-6 pb-4">
++          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
++            <div className="flex items-center gap-2">
++              <span
++                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${meta.pillClass}`}
++              >
++                {item.type === 'guide' && <BookOpen className="w-3 h-3" aria-hidden="true" />}
++                {item.type === 'video' && <Play className="w-3 h-3" aria-hidden="true" />}
++                {item.type === 'case-study' && <TrendingUp className="w-3 h-3" aria-hidden="true" />}
++                <span>{meta.pill}</span>
++              </span>
++              {item.isSample && (
++                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
++                  Sample
++                </span>
++              )}
++            </div>
++            {secondaryMeta && (
++              <span className="text-xs font-medium text-slate-600">{secondaryMeta}</span>
++            )}
++          </div>
++
++          <div className="text-xs font-semibold text-blue-700 mb-1.5">{item.category}</div>
++
++          <h2 className="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition-colors mb-2 leading-snug">
++            {item.title}
++          </h2>
++
++          <p className="text-sm text-slate-600 leading-relaxed">{item.summary}</p>
++        </div>
++      </div>
++
++      <div className="px-6 pb-6 pt-2">
++        <span className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-blue-700 group-hover:text-blue-800">
++          <span>{meta.cta}</span>
++          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
++        </span>
++      </div>
++    </ResourceLink>
++  );
++};
+diff --git a/src/components/resources/ResourceFilterChips.tsx b/src/components/resources/ResourceFilterChips.tsx
+new file mode 100644
+index 0000000..19eb8a9
+--- /dev/null
++++ b/src/components/resources/ResourceFilterChips.tsx
+@@ -0,0 +1,39 @@
++import React from 'react';
++import { ResourceLink } from './ResourceLink';
++
++export type HubFilter = 'all' | 'guide' | 'video';
++
++interface ResourceFilterChipsProps {
++  activeFilter: HubFilter;
++}
++
++const FILTER_OPTIONS: { key: HubFilter | 'case-study'; label: string; href: string }[] = [
++  { key: 'all', label: 'All', href: '/resources' },
++  { key: 'guide', label: 'Guides', href: '/resources/guides' },
++  { key: 'video', label: 'Videos', href: '/resources/videos' },
++  { key: 'case-study', label: 'Case studies', href: '/resources/case-studies' }
++];
++
++export const ResourceFilterChips: React.FC<ResourceFilterChipsProps> = ({ activeFilter }) => {
++  return (
++    <nav aria-label="Resource categories" className="flex flex-wrap items-center justify-center gap-2.5">
++      {FILTER_OPTIONS.map((chip) => {
++        const isActive = chip.key === activeFilter;
++        return (
++          <ResourceLink
++            key={chip.key}
++            href={chip.href}
++            aria-current={isActive ? 'page' : undefined}
++            className={`inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full text-sm font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
++              isActive
++                ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/20'
++                : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50/50'
++            }`}
++          >
++            {chip.label}
++          </ResourceLink>
++        );
++      })}
++    </nav>
++  );
++};
+diff --git a/src/components/resources/ResourceLink.tsx b/src/components/resources/ResourceLink.tsx
+new file mode 100644
+index 0000000..7a10bad
+--- /dev/null
++++ b/src/components/resources/ResourceLink.tsx
+@@ -0,0 +1,39 @@
++import React from 'react';
++import { useRouter } from '../../router/RouterContext';
++
++interface ResourceLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
++  href: string;
++}
++
++export const ResourceLink: React.FC<ResourceLinkProps> = ({
++  href,
++  onClick,
++  children,
++  ...rest
++}) => {
++  const { navigate } = useRouter();
++
++  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
++    if (onClick) {
++      onClick(e);
++    }
++    if (
++      e.defaultPrevented ||
++      e.metaKey ||
++      e.ctrlKey ||
++      e.shiftKey ||
++      e.altKey ||
++      e.button !== 0
++    ) {
++      return;
++    }
++    e.preventDefault();
++    navigate(href);
++  };
++
++  return (
++    <a href={href} onClick={handleClick} {...rest}>
++      {children}
++    </a>
++  );
++};
+diff --git a/src/components/resources/ResourcesHub.tsx b/src/components/resources/ResourcesHub.tsx
+new file mode 100644
+index 0000000..bc41b43
+--- /dev/null
++++ b/src/components/resources/ResourcesHub.tsx
+@@ -0,0 +1,99 @@
++import React from 'react';
++import { ArrowRight, BookOpen } from 'lucide-react';
++import { ModalType } from '../../types';
++import { getResources } from '../../data/resourcesData';
++import { HubFilter, ResourceFilterChips } from './ResourceFilterChips';
++import { ResourceCard } from './ResourceCard';
++
++interface ResourcesHubProps {
++  activeFilter: HubFilter;
++  onOpenModal: (type: ModalType) => void;
++}
++
++const HUB_COPY: Record<HubFilter, { badge: string; heading: string; description: string }> = {
++  all: {
++    badge: 'Cocoonmail Resources Hub',
++    heading: 'Guides, Video Walkthroughs & Case Studies',
++    description:
++      'Practical playbooks, product tutorials, and workflow breakdowns for Email deliverability, WhatsApp Cloud API, and conversational commerce.'
++  },
++  guide: {
++    badge: 'Growth Knowledge & Best Practices',
++    heading: 'Guides, Benchmarks & Best Practices',
++    description:
++      'Step-by-step playbooks on WhatsApp commerce, domain authentication, and cross-channel lifecycle automation.'
++  },
++  video: {
++    badge: 'Product Walkthroughs & Tutorials',
++    heading: 'Video Tutorials & Product Walkthroughs',
++    description:
++      'Focused video sessions showing how to launch WhatsApp campaigns, build automation flows, and sync product catalogs.'
++  }
++};
++
++export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeFilter, onOpenModal }) => {
++  const copy = HUB_COPY[activeFilter];
++  const items = getResources(activeFilter === 'all' ? undefined : activeFilter);
++
++  return (
++    <div className="pt-28 pb-20 bg-white min-h-screen">
++      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
++        {/* Hero */}
++        <div className="text-center max-w-3xl mx-auto mb-10">
++          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-semibold mb-4">
++            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
++            <span>{copy.badge}</span>
++          </div>
++          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
++            {copy.heading}
++          </h1>
++          <p className="text-slate-600 text-base leading-relaxed">{copy.description}</p>
++        </div>
++
++        {/* Filter Chips */}
++        <div className="mb-12">
++          <ResourceFilterChips activeFilter={activeFilter} />
++        </div>
++
++        {/* Resource Grid */}
++        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
++          {items.map((item) => (
++            <ResourceCard key={`${item.type}-${item.slug}`} item={item} />
++          ))}
++        </div>
++
++        {/* Closing CTA Band */}
++        <section
++          aria-label="Get started with Cocoonmail"
++          className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl"
++        >
++          <div className="max-w-2xl space-y-2">
++            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
++              Put these workflows to work in one workspace
++            </h2>
++            <p className="text-sm sm:text-base text-blue-100 leading-relaxed">
++              Connect your sending domain, official WhatsApp Business API, and product catalog with zero setup fees.
++            </p>
++          </div>
++          <div className="flex flex-wrap items-center gap-3 shrink-0">
++            <button
++              type="button"
++              onClick={() => onOpenModal('start-free')}
++              className="min-h-[44px] px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
++            >
++              <span>Start Free</span>
++              <ArrowRight className="w-4 h-4" aria-hidden="true" />
++            </button>
++            <button
++              type="button"
++              onClick={() => onOpenModal('book-demo')}
++              className="min-h-[44px] px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
++            >
++              Book a Demo
++            </button>
++          </div>
++        </section>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/components/resources/YouTubeLite.tsx b/src/components/resources/YouTubeLite.tsx
+new file mode 100644
+index 0000000..5178513
+--- /dev/null
++++ b/src/components/resources/YouTubeLite.tsx
+@@ -0,0 +1,57 @@
++import React, { useState } from 'react';
++import { Play, Video } from 'lucide-react';
++
++interface YouTubeLiteProps {
++  youtubeId?: string;
++  title: string;
++}
++
++export const YouTubeLite: React.FC<YouTubeLiteProps> = ({ youtubeId, title }) => {
++  const [isPlaying, setIsPlaying] = useState(false);
++
++  if (!youtubeId) {
++    return (
++      <div className="aspect-video w-full rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 border border-slate-800 flex flex-col items-center justify-center text-center px-6">
++        <div className="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-4">
++          <Video className="w-7 h-7 text-blue-200" aria-hidden="true" />
++        </div>
++        <p className="text-base font-bold text-white mb-1">Video coming soon</p>
++        <p className="text-sm text-blue-100 max-w-md">
++          This walkthrough is scheduled for recording. Review the chapters and transcript summary below in the meantime.
++        </p>
++      </div>
++    );
++  }
++
++  return (
++    <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shadow-sm relative">
++      {isPlaying ? (
++        <iframe
++          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`}
++          title={title}
++          allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
++          allowFullScreen
++          className="w-full h-full border-0"
++        />
++      ) : (
++        <div className="relative w-full h-full">
++          <img
++            src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
++            alt={title}
++            className="w-full h-full object-cover"
++          />
++          <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
++            <button
++              type="button"
++              aria-label="Play video"
++              onClick={() => setIsPlaying(true)}
++              className="min-w-[64px] min-h-[64px] w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl flex items-center justify-center transition-transform hover:scale-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
++            >
++              <Play className="w-7 h-7 fill-white ml-1" aria-hidden="true" />
++            </button>
++          </div>
++        </div>
++      )}
++    </div>
++  );
++};
+diff --git a/src/data/resourcesData.ts b/src/data/resourcesData.ts
+new file mode 100644
+index 0000000..86de8a9
+--- /dev/null
++++ b/src/data/resourcesData.ts
+@@ -0,0 +1,321 @@
++export type ResourceType = 'guide' | 'video' | 'case-study';
++
++export type ResourceBlock =
++  | { kind: 'h2'; id: string; text: string }
++  | { kind: 'p'; text: string }
++  | { kind: 'ul'; items: string[] }
++  | { kind: 'callout'; title: string; text: string; cta?: { label: string; href: string } };
++
++export interface ResourceItem {
++  slug: string;
++  type: ResourceType;
++  category: string;
++  title: string;
++  summary: string;
++  publishedAt: string;
++  updatedAt?: string;
++  readTime?: string;
++  duration?: string;
++  level?: 'Beginner' | 'Intermediate' | 'Advanced';
++  youtubeId?: string;
++  chapters?: { time: string; title: string }[];
++  transcript?: string[];
++  body?: ResourceBlock[];
++  href?: string;
++  isSample?: boolean;
++}
++
++export const resources: ResourceItem[] = [
++  {
++    slug: 'email-deliverability-basics-spf-dkim-dmarc',
++    type: 'guide',
++    category: 'Deliverability and Tech',
++    title: 'Email deliverability basics: SPF, DKIM and DMARC',
++    summary: 'Learn how SPF, DKIM, and DMARC work together to authenticate your sending domain and protect inbox placement.',
++    publishedAt: '2026-12-08',
++    updatedAt: '2026-12-09',
++    readTime: '6 min read',
++    isSample: true,
++    body: [
++      {
++        kind: 'h2',
++        id: 'why-authentication-matters',
++        text: 'Why email authentication matters'
++      },
++      {
++        kind: 'p',
++        text: 'Mailbox providers evaluate every incoming message using domain reputation and cryptographic authentication signals before deciding whether to place it in the primary inbox, route it to spam, or reject it outright.'
++      },
++      {
++        kind: 'p',
++        text: 'Configuring SPF, DKIM, and DMARC gives receiving servers verifiable proof that Cocoonmail is authorized to send on behalf of your domain and that message contents have not been altered in transit.'
++      },
++      {
++        kind: 'h2',
++        id: 'configuring-spf',
++        text: '1. Publish an SPF record'
++      },
++      {
++        kind: 'p',
++        text: 'Sender Policy Framework (SPF) is a DNS TXT record that lists every mail server and relay permitted to send email using your domain in the envelope return-path.'
++      },
++      {
++        kind: 'ul',
++        items: [
++          'Keep a single TXT record starting with v=spf1 on your sending subdomain or root domain.',
++          'Include only active sending providers to stay well under the 10 DNS lookup limit.',
++          'End the policy with ~all during initial rollout before tightening enforcement.'
++        ]
++      },
++      {
++        kind: 'h2',
++        id: 'enabling-dkim',
++        text: '2. Sign messages with DKIM'
++      },
++      {
++        kind: 'p',
++        text: 'DomainKeys Identified Mail (DKIM) attaches a cryptographic signature header to each outgoing email so receivers can verify the message against public keys published in your DNS.'
++      },
++      {
++        kind: 'ul',
++        items: [
++          'Use 2048-bit RSA keys whenever your DNS host supports long TXT values.',
++          'Publish separate selector CNAME or TXT records for marketing and transactional streams.',
++          'Verify alignment between the DKIM d= domain and your visible From header domain.'
++        ]
++      },
++      {
++        kind: 'h2',
++        id: 'enforcing-dmarc',
++        text: '3. Roll out DMARC safely'
++      },
++      {
++        kind: 'p',
++        text: 'DMARC ties SPF and DKIM together through alignment and tells receiving mail servers how to handle messages that fail authentication, while sending aggregate reports back to your monitoring address.'
++      },
++      {
++        kind: 'ul',
++        items: [
++          'Start with p=none and an active rua= reporting mailbox to audit all legitimate senders.',
++          'Move to p=quarantine once every transactional and marketing stream passes alignment.',
++          'Promote to p=reject after confirming zero unexpected failures in aggregate reports.'
++        ]
++      },
++      {
++        kind: 'callout',
++        title: 'Verify your sending domain inside Cocoonmail',
++        text: 'Add your custom domain in workspace settings to generate guided SPF, DKIM, and DMARC DNS records with automated verification checks.',
++        cta: {
++          label: 'Start Free',
++          href: '#start-free'
++        }
++      }
++    ]
++  },
++  {
++    slug: 'setting-up-whatsapp-catalog-messaging',
++    type: 'guide',
++    category: 'Strategy and Commerce',
++    title: 'Setting up WhatsApp catalog messaging',
++    summary: 'Structure your synced product feed, configure multi-product message templates, and connect in-chat checkout links.',
++    publishedAt: '2026-12-06',
++    updatedAt: '2026-12-08',
++    readTime: '7 min read',
++    isSample: true,
++    body: [
++      {
++        kind: 'h2',
++        id: 'connect-your-catalog',
++        text: 'Connect your product catalog'
++      },
++      {
++        kind: 'p',
++        text: 'Sync your store inventory with Meta Commerce Manager and link it to your WhatsApp Business API number so customers can browse live SKUs, variants, and pricing directly inside a chat thread.'
++      },
++      {
++        kind: 'h2',
++        id: 'design-catalog-messages',
++        text: 'Design single and multi-product messages'
++      },
++      {
++        kind: 'ul',
++        items: [
++          'Use single-product messages for high-intent restock alerts and abandoned cart nudges.',
++          'Group curated collections into multi-product list sections for seasonal launches.',
++          'Pair catalog replies with native payment links so buyers finish checkout without leaving WhatsApp.'
++        ]
++      },
++      {
++        kind: 'callout',
++        title: 'Launch conversational commerce on WhatsApp',
++        text: 'Connect your catalog and start sending interactive product messages from one unified workspace.',
++        cta: {
++          label: 'Start Free',
++          href: '#start-free'
++        }
++      }
++    ]
++  },
++  {
++    slug: 'cross-channel-sequences-that-convert',
++    type: 'guide',
++    category: 'Lifecycle Automation',
++    title: 'Cross-channel sequences that convert',
++    summary: 'Coordinate Email and WhatsApp touchpoints with behavior-based delays and fallback triggers in the visual flow builder.',
++    publishedAt: '2026-12-04',
++    updatedAt: '2026-12-05',
++    readTime: '8 min read',
++    isSample: true,
++    body: [
++      {
++        kind: 'h2',
++        id: 'pair-email-and-whatsapp',
++        text: 'Match each message to the right channel'
++      },
++      {
++        kind: 'p',
++        text: 'Use Email for rich product storytelling, receipts, and multi-item comparisons, and reserve WhatsApp for time-sensitive nudges, quick replies, and conversational assistance.'
++      },
++      {
++        kind: 'h2',
++        id: 'branch-on-engagement',
++        text: 'Branch workflows on real-time engagement'
++      },
++      {
++        kind: 'ul',
++        items: [
++          'Wait for email open or click events before triggering a follow-up WhatsApp message.',
++          'Exit recovery flows automatically as soon as an order or payment webhook arrives.',
++          'Respect quiet hours and frequency caps across both channels.'
++        ]
++      },
++      {
++        kind: 'callout',
++        title: 'Build your first cross-channel workflow',
++        text: 'Combine Email, WhatsApp, delay steps, and condition splits on one visual canvas.',
++        cta: {
++          label: 'Start Free',
++          href: '#start-free'
++        }
++      }
++    ]
++  },
++  {
++    slug: 'send-first-whatsapp-campaign',
++    type: 'video',
++    category: 'WhatsApp',
++    title: 'Send your first WhatsApp campaign in 10 minutes',
++    summary: 'Walk through selecting an approved Meta template, targeting a contact segment, and reviewing delivery metrics.',
++    publishedAt: '2026-12-07',
++    updatedAt: '2026-12-08',
++    duration: '9:42',
++    level: 'Beginner',
++    youtubeId: '',
++    isSample: true,
++    chapters: [
++      { time: '00:00', title: 'Workspace and WhatsApp sender overview' },
++      { time: '02:15', title: 'Selecting an approved message template' },
++      { time: '05:10', title: 'Choosing an opted-in audience segment' },
++      { time: '07:45', title: 'Scheduling and monitoring delivery receipts' }
++    ],
++    transcript: [
++      'In this walkthrough, you will learn how to prepare and launch a WhatsApp broadcast campaign in Cocoonmail from start to finish, including choosing an approved template, mapping personalization variables, filtering opted-in contacts, and reviewing sent, delivered, and read statuses in real time.'
++    ]
++  },
++  {
++    slug: 'build-welcome-sequence-flow-builder',
++    type: 'video',
++    category: 'Automation',
++    title: 'Build a welcome sequence with the flow builder',
++    summary: 'Create a multi-step onboarding journey triggered by signup events with time delays and channel branching.',
++    publishedAt: '2026-12-05',
++    updatedAt: '2026-12-06',
++    duration: '11:18',
++    level: 'Beginner',
++    youtubeId: '',
++    isSample: true,
++    chapters: [
++      { time: '00:00', title: 'Setting the contact signup trigger' },
++      { time: '03:05', title: 'Sending the welcome email step' },
++      { time: '06:20', title: 'Adding delay and engagement split nodes' },
++      { time: '09:10', title: 'Testing and activating the workflow' }
++    ],
++    transcript: [
++      'This tutorial demonstrates how to assemble a welcome sequence on the visual automation canvas by connecting a signup trigger, an initial Email touchpoint, a timed wait node, and an engagement branch that follows up on WhatsApp when a subscriber has not opened yet.'
++    ]
++  },
++  {
++    slug: 'sync-product-catalog-with-meta',
++    type: 'video',
++    category: 'Commerce',
++    title: 'Sync your product catalog with Meta',
++    summary: 'Connect your product feed to Meta Commerce Manager and surface live items inside WhatsApp conversations.',
++    publishedAt: '2026-12-03',
++    updatedAt: '2026-12-04',
++    duration: '8:25',
++    level: 'Intermediate',
++    youtubeId: '',
++    isSample: true,
++    chapters: [
++      { time: '00:00', title: 'Catalog requirements in Meta Commerce Manager' },
++      { time: '02:40', title: 'Connecting the product feed to Cocoonmail' },
++      { time: '05:30', title: 'Mapping SKUs, variants, and stock status' },
++      { time: '07:10', title: 'Previewing a product card in WhatsApp' }
++    ],
++    transcript: [
++      'Follow along as we connect a store product feed to Meta Commerce Manager, verify SKU and inventory synchronization inside Cocoonmail, and test sending interactive catalog cards directly in a customer WhatsApp thread.'
++    ]
++  },
++  {
++    slug: 'd2c-brand-reorders-whatsapp',
++    type: 'case-study',
++    category: 'Commerce',
++    title: 'How a D2C brand moved reorders to WhatsApp',
++    summary: 'See how a recurring commerce workflow pairs post-purchase reminders with in-chat catalog reorder links.',
++    publishedAt: '2026-12-02',
++    readTime: '5 min read',
++    href: '/resources/case-studies',
++    isSample: true
++  },
++  {
++    slug: 'cleaning-legacy-list-before-migrating',
++    type: 'case-study',
++    category: 'Email',
++    title: 'Cleaning a legacy list before migrating to Cocoonmail',
++    summary: 'Review a structured pre-migration list hygiene and domain warm-up checklist for switching email providers smoothly.',
++    publishedAt: '2026-12-01',
++    readTime: '6 min read',
++    href: '/resources/case-studies',
++    isSample: true
++  },
++  {
++    slug: 'sales-and-support-shared-inbox',
++    type: 'case-study',
++    category: 'Customer Engagement',
++    title: 'Running sales and support from one shared inbox',
++    summary: 'Explore how teams route WhatsApp and Email replies together with assignment rules and AI-assisted context.',
++    publishedAt: '2026-11-29',
++    readTime: '5 min read',
++    href: '/resources/case-studies',
++    isSample: true
++  }
++];
++
++export function getResourcePath(item: ResourceItem): string {
++  if (item.type === 'case-study') {
++    return item.href || '/resources/case-studies';
++  }
++  const segment = item.type === 'guide' ? 'guides' : 'videos';
++  return `/resources/${segment}/${item.slug}`;
++}
++
++export function getResources(type?: ResourceType): ResourceItem[] {
++  const list = type ? resources.filter((item) => item.type === type) : resources;
++  return [...list].sort(
++    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
++  );
++}
++
++export function getResource(type: ResourceType, slug: string): ResourceItem | undefined {
++  return resources.find((item) => item.type === type && item.slug === slug);
++}
+diff --git a/src/pages/ResourcesPage.tsx b/src/pages/ResourcesPage.tsx
+index f7250df..0613af9 100644
+--- a/src/pages/ResourcesPage.tsx
++++ b/src/pages/ResourcesPage.tsx
+@@ -1,16 +1,9 @@
+ import React from 'react';
+-import { 
+-  BookOpen, 
+-  Layout, 
+-  TrendingUp, 
+-  ArrowRight, 
+-  Sparkles, 
+-  Download, 
+-  CheckCircle2,
+-  ExternalLink
+-} from 'lucide-react';
+ import { ModalType } from '../types';
+-import { useRouter } from '../router/RouterContext';
+ import { FeatureDetailPage } from './FeatureDetailPage';
+ import { SocialProofSection } from '../components/home/SocialProofSection';
++import { ResourcesHub } from '../components/resources/ResourcesHub';
++import { ResourceDetailPage } from './resources/ResourceDetailPage';
++import { getResource } from '../data/resourcesData';
++import { HomePage } from './HomePage';
+ 
+@@ -18,2 +11,3 @@ interface ResourcesPageProps {
+   slug: string;
++  itemSlug?: string;
+   onOpenModal: (type: ModalType) => void;
+@@ -21,7 +15,9 @@ interface ResourcesPageProps {
+ 
+-export const ResourcesPage: React.FC<ResourcesPageProps> = ({ slug, onOpenModal }) => {
+-  const { navigate } = useRouter();
+-
++export const ResourcesPage: React.FC<ResourcesPageProps> = ({
++  slug,
++  itemSlug,
++  onOpenModal
++}) => {
+   // Route: /resources/templates -> Dedicated marketing templates page
+-  if (slug === 'templates') {
++  if (slug === 'templates' && !itemSlug) {
+     return <FeatureDetailPage slug="templates" onOpenModal={onOpenModal} />;
+@@ -30,3 +26,3 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ slug, onOpenModal
+   // Route: /resources/case-studies
+-  if (slug === 'case-studies') {
++  if (slug === 'case-studies' && !itemSlug) {
+     return (
+@@ -38,83 +34,27 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ slug, onOpenModal
+ 
+-  // Route: /resources/guides or /resources overview
+-  return (
+-    <div className="pt-28 pb-20 bg-white min-h-screen">
+-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+-        
+-        <div className="text-center max-w-3xl mx-auto mb-16">
+-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-semibold mb-4">
+-            <BookOpen className="w-3.5 h-3.5" />
+-            <span>Growth Knowledge & Best Practices</span>
+-          </div>
+-          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+-            Guides, Benchmarks & Best Practices
+-          </h1>
+-          <p className="text-slate-600 text-sm sm:text-base">
+-            Master high-converting WhatsApp commerce, email deliverability algorithms, and autonomous customer AI agents.
+-          </p>
+-        </div>
++  // Route: /resources/guides/:itemSlug or /resources/videos/:itemSlug
++  if ((slug === 'guides' || slug === 'videos') && itemSlug) {
++    const resourceType = slug === 'guides' ? 'guide' : 'video';
++    const item = getResource(resourceType, itemSlug);
++    if (!item) {
++      return <HomePage onOpenModal={onOpenModal} />;
++    }
++    return (
++      <ResourceDetailPage
++        type={resourceType}
++        itemSlug={itemSlug}
++        onOpenModal={onOpenModal}
++      />
++    );
++  }
+ 
+-        {/* Guides Grid */}
+-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+-          {[
+-            {
+-              title: 'The 2026 WhatsApp Commerce Playbook',
+-              category: 'Strategy & Commerce',
+-              readTime: '8 min read',
+-              desc: 'How top D2C brands configure catalog messaging, UPI payment buttons, and automated reorders.'
+-            },
+-            {
+-              title: 'Achieving 99.8% Inbox Placement in Gmail & Yahoo',
+-              category: 'Deliverability & Tech',
+-              readTime: '6 min read',
+-              desc: 'Complete walkthrough on SPF, DKIM, DMARC, IP warm-up curves, and spam prevention.'
+-            },
+-            {
+-              title: 'Grounding Conversational AI Agents in E-commerce Catalogs',
+-              category: 'AI & Engineering',
+-              readTime: '10 min read',
+-              desc: 'Architecture patterns for preventing AI hallucination, structuring product JSON feeds, and automated human handoff.'
+-            },
+-            {
+-              title: 'Meta Click-to-WhatsApp Ads Mastery',
+-              category: 'Acquisition & ROAS',
+-              readTime: '7 min read',
+-              desc: 'How to structure ad creatives, pass custom payload parameters, and reduce customer acquisition costs.'
+-            },
+-            {
+-              title: 'Cross-Channel Automation Sequences That Convert',
+-              category: 'Lifecycle Automation',
+-              readTime: '9 min read',
+-              desc: 'Visual flow diagrams comparing abandoned cart recovery across pure email vs WhatsApp fallback.'
+-            },
+-            {
+-              title: 'Migrating from Legacy SMTP to Modern REST APIs',
+-              category: 'Developer Guide',
+-              readTime: '5 min read',
+-              desc: 'Step-by-step code tutorial to migrate Mailgun, SendGrid, or AWS SES to Cocoonmail without downtime.'
+-            }
+-          ].map((guide, idx) => (
+-            <div key={idx} className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:shadow-lg transition-all flex flex-col justify-between">
+-              <div>
+-                <div className="flex justify-between items-center text-[11px] text-slate-500 mb-2">
+-                  <span className="font-semibold text-blue-600">{guide.category}</span>
+-                  <span>{guide.readTime}</span>
+-                </div>
+-                <h3 className="text-base font-bold text-slate-900 mb-2">{guide.title}</h3>
+-                <p className="text-xs text-slate-600 leading-relaxed mb-4">{guide.desc}</p>
+-              </div>
+-              <button 
+-                onClick={() => onOpenModal('start-free')}
+-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700"
+-              >
+-                <span>Read Full Playbook</span>
+-                <ArrowRight className="w-3.5 h-3.5" />
+-              </button>
+-            </div>
+-          ))}
+-        </div>
++  // Route: /resources, /resources/guides, /resources/videos
++  if (slug === '' || slug === 'guides' || slug === 'videos') {
++    const activeFilter =
++      slug === 'guides' ? 'guide' : slug === 'videos' ? 'video' : 'all';
++    return <ResourcesHub activeFilter={activeFilter} onOpenModal={onOpenModal} />;
++  }
+ 
+-      </div>
+-    </div>
+-  );
++  // Unknown /resources/* path falls back to existing app fallback
++  return <HomePage onOpenModal={onOpenModal} />;
+ };
+diff --git a/src/pages/resources/GuidesPage.tsx b/src/pages/resources/GuidesPage.tsx
+deleted file mode 100644
+index 4751702..0000000
+--- a/src/pages/resources/GuidesPage.tsx
++++ /dev/null
+@@ -1,88 +0,0 @@
+-import React from 'react';
+-import { Link } from 'react-router-dom';
+-import { FileText, ArrowRight, ShieldCheck, Download, ChevronRight, CheckCircle2 } from 'lucide-react';
+-import { SEOHead } from '../../components/SEOHead';
+-
+-export const GuidesPage: React.FC = () => {
+-  const guides = [
+-    {
+-      id: 'whatsapp-bsp-onboarding',
+-      title: 'WhatsApp Business API Onboarding Playbook',
+-      desc: 'Everything you need to provision your official Meta Cloud API number, register your display name, and avoid messaging rate limit throttling.',
+-      level: 'Essential',
+-      pages: '18 pages PDF',
+-      color: 'border-emerald-200 hover:border-emerald-400'
+-    },
+-    {
+-      id: 'deliverability-handbook',
+-      title: 'The Enterprise Email Deliverability Handbook',
+-      desc: 'Technical guide to SPF alignment, cryptographic DKIM rotation, strict DMARC enforcement, and custom return-path configuration.',
+-      level: 'Technical',
+-      pages: '24 pages PDF',
+-      color: 'border-blue-200 hover:border-blue-400'
+-    },
+-    {
+-      id: 'ctwa-playbook',
+-      title: 'Click-to-WhatsApp Ads Masterclass',
+-      desc: 'Campaign setup blueprints for Facebook and Instagram feeds, pre-filled referral parameter tracking, and offline CAPI revenue feedback loops.',
+-      level: 'Growth',
+-      pages: '14 pages PDF',
+-      color: 'border-rose-200 hover:border-rose-400'
+-    },
+-    {
+-      id: 'cart-recovery-blueprints',
+-      title: 'Omnichannel Cart Recovery Workflows',
+-      desc: 'Visual journey recipes blending timing delays, email product carousels, WhatsApp conversational prompts, and dynamic coupon codes.',
+-      level: 'Automation',
+-      pages: '12 pages PDF',
+-      color: 'border-indigo-200 hover:border-indigo-400'
+-    }
+-  ];
+-
+-  return (
+-    <div className="bg-white text-slate-900">
+-      <SEOHead 
+-        title="Implementation Guides & Tactical Playbooks — CocoonMail"
+-        description="Comprehensive guides on WhatsApp Business API setup, DMARC and DKIM email deliverability, Click-to-WhatsApp ad optimization, and abandoned cart recovery."
+-      />
+-
+-      <section className="pt-14 pb-12 bg-slate-50 border-b border-slate-200">
+-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+-          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 uppercase tracking-wider">
+-            <FileText className="w-4 h-4" />
+-            <span>Implementation Playbooks</span>
+-          </div>
+-          <h1 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">Tactical Playbooks &amp; Guides</h1>
+-          <p className="text-base text-slate-600 max-w-2xl">
+-            Step-by-step technical blueprints for marketing teams, developers, and deliverability specialists.
+-          </p>
+-        </div>
+-      </section>
+-
+-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+-        <div className="grid md:grid-cols-2 gap-8">
+-          {guides.map((g) => (
+-            <div 
+-              key={g.id}
+-              className={`p-8 rounded-3xl border ${g.color} bg-white hover:shadow-xl transition-all flex flex-col justify-between group`}
+-            >
+-              <div className="space-y-4">
+-                <div className="flex items-center justify-between">
+-                  <span className="text-xs font-bold font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-700">{g.level}</span>
+-                  <span className="text-xs text-slate-400">{g.pages}</span>
+-                </div>
+-                <h3 className="text-2xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{g.title}</h3>
+-                <p className="text-sm text-slate-600 leading-relaxed">{g.desc}</p>
+-              </div>
+-
+-              <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
+-                <span className="flex items-center gap-1.5"><Download className="w-4 h-4" /> Download PDF Guide</span>
+-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+-              </div>
+-            </div>
+-          ))}
+-        </div>
+-      </section>
+-    </div>
+-  );
+-};
+diff --git a/src/pages/resources/ResourceDetailPage.tsx b/src/pages/resources/ResourceDetailPage.tsx
+new file mode 100644
+index 0000000..e085e80
+--- /dev/null
++++ b/src/pages/resources/ResourceDetailPage.tsx
+@@ -0,0 +1,512 @@
++import React, { useEffect, useState } from 'react';
++import {
++  ArrowRight,
++  BookOpen,
++  Calendar,
++  ChevronDown,
++  ChevronRight,
++  ChevronUp,
++  Clock,
++  Play,
++  Sparkles
++} from 'lucide-react';
++import { ModalType } from '../../types';
++import {
++  ResourceBlock,
++  ResourceItem,
++  getResource,
++  getResourcePath,
++  getResources
++} from '../../data/resourcesData';
++import { ResourceLink } from '../../components/resources/ResourceLink';
++import { YouTubeLite } from '../../components/resources/YouTubeLite';
++
++interface ResourceDetailPageProps {
++  type: 'guide' | 'video';
++  itemSlug: string;
++  onOpenModal: (type: ModalType) => void;
++}
++
++const DEFAULT_ROBOTS_CONTENT =
++  'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
++
++function toIsoDuration(duration?: string): string | undefined {
++  if (!duration) return undefined;
++  const parts = duration.split(':').map((n) => Number.parseInt(n, 10));
++  if (parts.some((n) => Number.isNaN(n))) return undefined;
++  if (parts.length === 2) {
++    return `PT${parts[0]}M${parts[1]}S`;
++  }
++  if (parts.length === 3) {
++    return `PT${parts[0]}H${parts[1]}M${parts[2]}S`;
++  }
++  return undefined;
++}
++
++function buildResourceJsonLd(item: ResourceItem): Record<string, unknown> {
++  if (item.type === 'video') {
++    const schema: Record<string, unknown> = {
++      '@context': 'https://schema.org',
++      '@type': 'VideoObject',
++      name: item.title,
++      description: item.summary,
++      thumbnailUrl: item.youtubeId
++        ? `https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`
++        : 'https://www.cocoonmail.com/favicon.png',
++      uploadDate: item.publishedAt
++    };
++    const isoDuration = toIsoDuration(item.duration);
++    if (isoDuration) {
++      schema.duration = isoDuration;
++    }
++    if (item.youtubeId) {
++      schema.embedUrl = `https://www.youtube-nocookie.com/embed/${item.youtubeId}`;
++    }
++    return schema;
++  }
++
++  return {
++    '@context': 'https://schema.org',
++    '@type': 'Article',
++    headline: item.title,
++    description: item.summary,
++    datePublished: item.publishedAt,
++    dateModified: item.updatedAt || item.publishedAt,
++    publisher: {
++      '@type': 'Organization',
++      name: 'Cocoonmail'
++    }
++  };
++}
++
++export const ResourceDetailPage: React.FC<ResourceDetailPageProps> = ({
++  type,
++  itemSlug,
++  onOpenModal
++}) => {
++  const item = getResource(type, itemSlug);
++  const [showTranscript, setShowTranscript] = useState(false);
++
++  useEffect(() => {
++    setShowTranscript(false);
++  }, [type, itemSlug]);
++
++  useEffect(() => {
++    if (!item || typeof document === 'undefined') return;
++
++    const scriptId = 'resource-json-ld';
++    let scriptEl = document.getElementById(scriptId) as HTMLScriptElement | null;
++    if (!scriptEl) {
++      scriptEl = document.createElement('script');
++      scriptEl.id = scriptId;
++      scriptEl.type = 'application/ld+json';
++      document.head.appendChild(scriptEl);
++    }
++    scriptEl.textContent = JSON.stringify(buildResourceJsonLd(item));
++
++    let robotsEl = document.querySelector('meta[name="robots"]');
++    const previousRobots = robotsEl?.getAttribute('content') || DEFAULT_ROBOTS_CONTENT;
++    if (item.isSample) {
++      if (!robotsEl) {
++        robotsEl = document.createElement('meta');
++        robotsEl.setAttribute('name', 'robots');
++        document.head.appendChild(robotsEl);
++      }
++      robotsEl.setAttribute('content', 'noindex, nofollow');
++    }
++
++    return () => {
++      const existingScript = document.getElementById(scriptId);
++      if (existingScript) {
++        existingScript.remove();
++      }
++      const existingRobots = document.querySelector('meta[name="robots"]');
++      if (existingRobots && item.isSample) {
++        existingRobots.setAttribute('content', previousRobots);
++      }
++    };
++  }, [item]);
++
++  if (!item) {
++    return null;
++  }
++
++  const parentLabel = type === 'guide' ? 'Guides' : 'Videos';
++  const parentHref = type === 'guide' ? '/resources/guides' : '/resources/videos';
++  const displayDate = item.updatedAt || item.publishedAt;
++
++  const sidebarCta = (
++    <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-6 space-y-4 shadow-lg">
++      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-semibold">
++        <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
++        <span>Cocoonmail Platform</span>
++      </div>
++      <h2 className="text-lg font-bold leading-snug">
++        Launch Email, WhatsApp &amp; AI in one workspace
++      </h2>
++      <p className="text-sm text-blue-100 leading-relaxed">
++        Start building automated customer journeys and conversational commerce with zero setup fees.
++      </p>
++      <div className="flex flex-col gap-2.5 pt-1">
++        <button
++          type="button"
++          onClick={() => onOpenModal('start-free')}
++          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
++        >
++          <span>Start Free</span>
++          <ArrowRight className="w-4 h-4" aria-hidden="true" />
++        </button>
++        <button
++          type="button"
++          onClick={() => onOpenModal('book-demo')}
++          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
++        >
++          Book a Demo
++        </button>
++      </div>
++    </div>
++  );
++
++  const renderGuideBlock = (block: ResourceBlock, idx: number) => {
++    if (block.kind === 'h2') {
++      return (
++        <h2
++          key={block.id}
++          id={block.id}
++          className="scroll-mt-24 text-2xl font-extrabold text-slate-900 tracking-tight pt-6 pb-2"
++        >
++          {block.text}
++        </h2>
++      );
++    }
++
++    if (block.kind === 'p') {
++      return (
++        <p key={idx} className="text-base text-slate-700 leading-relaxed pb-4">
++          {block.text}
++        </p>
++      );
++    }
++
++    if (block.kind === 'ul') {
++      return (
++        <ul key={idx} className="list-disc pl-6 space-y-2 text-base text-slate-700 leading-relaxed pb-5">
++          {block.items.map((bullet, bulletIdx) => (
++            <li key={bulletIdx}>{bullet}</li>
++          ))}
++        </ul>
++      );
++    }
++
++    return (
++      <div
++        key={idx}
++        className="my-6 rounded-2xl bg-blue-50/70 border border-blue-200 p-6 space-y-3"
++      >
++        <h3 className="text-lg font-bold text-slate-900">{block.title}</h3>
++        <p className="text-sm text-slate-700 leading-relaxed">{block.text}</p>
++        {block.cta && (
++          block.cta.href === '#start-free' ? (
++            <button
++              type="button"
++              onClick={() => onOpenModal('start-free')}
++              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
++            >
++              <span>{block.cta.label}</span>
++              <ArrowRight className="w-4 h-4" aria-hidden="true" />
++            </button>
++          ) : (
++            <ResourceLink
++              href={block.cta.href}
++              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
++            >
++              <span>{block.cta.label}</span>
++              <ArrowRight className="w-4 h-4" aria-hidden="true" />
++            </ResourceLink>
++          )
++        )}
++      </div>
++    );
++  };
++
++  if (type === 'video') {
++    const moreVideos = getResources('video')
++      .filter((v) => v.slug !== item.slug)
++      .slice(0, 3);
++
++    return (
++      <div className="pt-28 pb-20 bg-white min-h-screen">
++        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
++          {/* Breadcrumb */}
++          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 mb-6">
++            <ResourceLink
++              href="/resources"
++              className="inline-flex items-center min-h-[44px] font-medium hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++            >
++              Resources
++            </ResourceLink>
++            <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
++            <ResourceLink
++              href={parentHref}
++              className="inline-flex items-center min-h-[44px] font-medium hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++            >
++              {parentLabel}
++            </ResourceLink>
++          </nav>
++
++          {/* Header */}
++          <header className="max-w-4xl mb-8">
++            <div className="flex flex-wrap items-center gap-2 mb-4">
++              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">
++                <Play className="w-3.5 h-3.5" aria-hidden="true" />
++                <span>Video</span>
++              </span>
++              {item.isSample && (
++                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold">
++                  Sample item
++                </span>
++              )}
++            </div>
++
++            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
++              {item.title}
++            </h1>
++
++            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
++              <span className="font-semibold text-blue-700">{item.category}</span>
++              {item.duration && (
++                <span className="inline-flex items-center gap-1.5">
++                  <Clock className="w-4 h-4 text-slate-500" aria-hidden="true" />
++                  <span>{item.duration}</span>
++                </span>
++              )}
++              {item.level && <span>{item.level}</span>}
++              <span className="inline-flex items-center gap-1.5">
++                <Calendar className="w-4 h-4 text-slate-500" aria-hidden="true" />
++                <span>Updated {displayDate}</span>
++              </span>
++            </div>
++          </header>
++
++          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
++            {/* Main Column */}
++            <div className="lg:col-span-8 space-y-8">
++              <YouTubeLite youtubeId={item.youtubeId} title={item.title} />
++
++              <section aria-labelledby="about-video-heading" className="space-y-3">
++                <h2 id="about-video-heading" className="text-2xl font-extrabold text-slate-900">
++                  About this video
++                </h2>
++                <p className="text-base text-slate-700 leading-relaxed">{item.summary}</p>
++              </section>
++
++              {item.chapters && item.chapters.length > 0 && (
++                <section aria-labelledby="chapters-heading" className="space-y-4">
++                  <h2 id="chapters-heading" className="text-2xl font-extrabold text-slate-900">
++                    Chapters
++                  </h2>
++                  <div className="rounded-2xl border border-slate-200 divide-y divide-slate-200 bg-slate-50/50">
++                    {item.chapters.map((chapter, idx) => (
++                      <div key={idx} className="flex items-center gap-4 px-5 py-3.5 text-sm">
++                        <span className="font-mono font-semibold text-blue-700 shrink-0">
++                          {chapter.time}
++                        </span>
++                        <span className="font-medium text-slate-800">{chapter.title}</span>
++                      </div>
++                    ))}
++                  </div>
++                </section>
++              )}
++
++              {item.transcript && item.transcript.length > 0 && (
++                <section aria-labelledby="transcript-heading" className="space-y-4">
++                  <div className="flex flex-wrap items-center justify-between gap-3">
++                    <h2 id="transcript-heading" className="text-2xl font-extrabold text-slate-900">
++                      Transcript
++                    </h2>
++                    <button
++                      type="button"
++                      aria-expanded={showTranscript}
++                      onClick={() => setShowTranscript((prev) => !prev)}
++                      className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-800 inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
++                    >
++                      <span>{showTranscript ? 'Hide full transcript' : 'Show full transcript'}</span>
++                      {showTranscript ? (
++                        <ChevronUp className="w-4 h-4" aria-hidden="true" />
++                      ) : (
++                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
++                      )}
++                    </button>
++                  </div>
++
++                  {showTranscript && (
++                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 space-y-3">
++                      {item.transcript.map((para, idx) => (
++                        <p key={idx} className="text-sm text-slate-700 leading-relaxed">
++                          {para}
++                        </p>
++                      ))}
++                    </div>
++                  )}
++                </section>
++              )}
++            </div>
++
++            {/* Sidebar */}
++            <aside className="lg:col-span-4 space-y-6">
++              {sidebarCta}
++
++              <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
++                <h2 className="text-base font-bold text-slate-900">More videos</h2>
++                <div className="space-y-3">
++                  {moreVideos.map((video) => (
++                    <ResourceLink
++                      key={video.slug}
++                      href={getResourcePath(video)}
++                      className="block p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
++                    >
++                      <div className="text-xs font-semibold text-blue-700 mb-1">
++                        {video.category}{video.duration ? ` · ${video.duration}` : ''}
++                      </div>
++                      <div className="text-sm font-bold text-slate-900 leading-snug">
++                        {video.title}
++                      </div>
++                    </ResourceLink>
++                  ))}
++                </div>
++                <ResourceLink
++                  href="/resources"
++                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++                >
++                  <span>View all resources</span>
++                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
++                </ResourceLink>
++              </div>
++            </aside>
++          </div>
++        </div>
++      </div>
++    );
++  }
++
++  // Guide Detail Layout
++  const headings = (item.body ?? []).filter(
++    (block): block is Extract<ResourceBlock, { kind: 'h2' }> => block.kind === 'h2'
++  );
++  const relatedItems = getResources()
++    .filter((candidate) => !(candidate.type === item.type && candidate.slug === item.slug))
++    .slice(0, 3);
++
++  return (
++    <div className="pt-28 pb-20 bg-white min-h-screen">
++      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
++        {/* Breadcrumb */}
++        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 mb-6">
++          <ResourceLink
++            href="/resources"
++            className="inline-flex items-center min-h-[44px] font-medium hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++          >
++            Resources
++          </ResourceLink>
++          <ChevronRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
++          <ResourceLink
++            href={parentHref}
++            className="inline-flex items-center min-h-[44px] font-medium hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++          >
++            {parentLabel}
++          </ResourceLink>
++        </nav>
++
++        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
++          {/* Main Column */}
++          <article className="lg:col-span-8">
++            <div className="max-w-[720px]">
++              <header className="mb-8 pb-8 border-b border-slate-200">
++                <div className="flex flex-wrap items-center gap-2.5 mb-4">
++                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
++                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
++                    <span>Guide</span>
++                  </span>
++                  {item.isSample && (
++                    <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold">
++                      Sample item
++                    </span>
++                  )}
++                  <span className="text-xs font-semibold text-blue-700">{item.category}</span>
++                  {item.readTime && (
++                    <span className="text-xs font-medium text-slate-600">· {item.readTime}</span>
++                  )}
++                </div>
++
++                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight mb-4 leading-tight">
++                  {item.title}
++                </h1>
++
++                <p className="text-lg text-slate-600 leading-relaxed">{item.summary}</p>
++              </header>
++
++              <div>
++                {(item.body ?? []).map((block, idx) => renderGuideBlock(block, idx))}
++              </div>
++            </div>
++          </article>
++
++          {/* Sidebar */}
++          <aside className="lg:col-span-4 space-y-6">
++            {headings.length > 0 && (
++              <nav
++                aria-label="On this page"
++                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 space-y-3"
++              >
++                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
++                  On this page
++                </h2>
++                <ul className="space-y-1">
++                  {headings.map((heading) => (
++                    <li key={heading.id}>
++                      <a
++                        href={`#${heading.id}`}
++                        className="inline-flex items-center min-h-[44px] text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++                      >
++                        {heading.text}
++                      </a>
++                    </li>
++                  ))}
++                </ul>
++              </nav>
++            )}
++
++            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
++              <h2 className="text-base font-bold text-slate-900">Keep reading</h2>
++              <div className="space-y-3">
++                {relatedItems.map((rel) => (
++                  <ResourceLink
++                    key={`${rel.type}-${rel.slug}`}
++                    href={getResourcePath(rel)}
++                    className="block p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
++                  >
++                    <div className="text-xs font-semibold text-blue-700 mb-1">
++                      {rel.type === 'guide' ? 'Guide' : rel.type === 'video' ? 'Video' : 'Case study'} · {rel.category}
++                    </div>
++                    <div className="text-sm font-bold text-slate-900 leading-snug">
++                      {rel.title}
++                    </div>
++                  </ResourceLink>
++                ))}
++              </div>
++              <ResourceLink
++                href="/resources"
++                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-blue-700 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
++              >
++                <span>View all resources</span>
++                <ArrowRight className="w-4 h-4" aria-hidden="true" />
++              </ResourceLink>
++            </div>
++
++            {sidebarCta}
++          </aside>
++        </div>
++      </div>
++    </div>
++  );
++};
+diff --git a/src/router/RouterContext.tsx b/src/router/RouterContext.tsx
+index da010d7..7925788 100644
+--- a/src/router/RouterContext.tsx
++++ b/src/router/RouterContext.tsx
+@@ -1,2 +1,3 @@
+ import React, { createContext, useContext, useState, useEffect } from 'react';
++import { getResource } from '../data/resourcesData';
+ 
+@@ -124,5 +125,13 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
+   },
++  '/resources': {
++    title: 'Resources — Guides, Videos & Case Studies — Cocoonmail',
++    description: 'Explore Cocoonmail guides, video walkthroughs, and customer case studies for Email deliverability, WhatsApp Business API, and conversational commerce.'
++  },
+   '/resources/guides': {
+-    title: 'Marketing Guides & Best Practices — Cocoonmail',
+-    description: 'Expert playbooks on WhatsApp commerce compliance, high-deliverability email warmups, and AI agent configuration.'
++    title: 'Growth Guides & Best Practices — Cocoonmail',
++    description: 'Step-by-step playbooks on WhatsApp commerce, domain authentication, and cross-channel lifecycle automation.'
++  },
++  '/resources/videos': {
++    title: 'Video Tutorials & Product Walkthroughs — Cocoonmail',
++    description: 'Watch focused Cocoonmail product tutorials on WhatsApp campaigns, automation flows, and Meta catalog sync.'
+   },
+@@ -177,7 +186,29 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
+   useEffect(() => {
+-    const meta = routeMetadata[currentPath] || {
+-      title: 'Cocoonmail — Customer Engagement & Commerce Operating Platform',
+-      description: 'Acquire customers, engage them across Email and WhatsApp, automate conversations with AI, showcase products, and accept payments in one connected platform.'
++    const resolveMetadata = (path: string): { title: string; description: string; canonical?: string } => {
++      if (routeMetadata[path]) {
++        return routeMetadata[path];
++      }
++
++      const cleanPath = path.split('?')[0].split('#')[0];
++      const parts = cleanPath.split('/').filter(Boolean);
++      if (parts[0] === 'resources' && (parts[1] === 'guides' || parts[1] === 'videos') && parts[2] && parts.length === 3) {
++        const resourceType = parts[1] === 'guides' ? 'guide' : 'video';
++        const item = getResource(resourceType, parts[2]);
++        if (item) {
++          return {
++            title: `${item.title} | Cocoonmail`,
++            description: item.summary,
++            canonical: `https://www.cocoonmail.com/resources/${parts[1]}/${item.slug}`
++          };
++        }
++      }
++
++      return {
++        title: 'Cocoonmail — Customer Engagement & Commerce Operating Platform',
++        description: 'Acquire customers, engage them across Email and WhatsApp, automate conversations with AI, showcase products, and accept payments in one connected platform.'
++      };
+     };
+ 
++    const meta = resolveMetadata(currentPath);
++
+     document.title = meta.title;
+@@ -199,3 +230,3 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
+     }
+-    canonicalEl.setAttribute('href', `${window.location.origin}${currentPath}`);
++    canonicalEl.setAttribute('href', meta.canonical || `${window.location.origin}${currentPath}`);
+   }, [currentPath]);

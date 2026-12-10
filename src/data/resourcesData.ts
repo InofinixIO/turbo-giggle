@@ -274,8 +274,40 @@ export const resources: ResourceItem[] = [
     summary: 'See how a recurring commerce workflow pairs post-purchase reminders with in-chat catalog reorder links.',
     publishedAt: '2026-12-02',
     readTime: '5 min read',
-    href: '/resources/case-studies',
-    isSample: true
+    isSample: true,
+    body: [
+      {
+        kind: 'h2',
+        id: 'overview',
+        text: 'Workflow overview'
+      },
+      {
+        kind: 'p',
+        text: 'This sample workflow outlines how recurring consumer brands connect order completion events to timed WhatsApp replenishment reminders with pre-filled catalog items.'
+      },
+      {
+        kind: 'h2',
+        id: 'key-steps',
+        text: 'Implementation steps'
+      },
+      {
+        kind: 'ul',
+        items: [
+          'Trigger a replenishment timer from the order-delivered webhook event.',
+          'Send a verified WhatsApp template featuring the exact previously purchased SKU.',
+          'Route customer questions to an automated catalog assistant or shared inbox agent.'
+        ]
+      },
+      {
+        kind: 'callout',
+        title: 'Build your WhatsApp reorder flow',
+        text: 'Connect your store catalog and automate post-purchase replenishment journeys inside Cocoonmail.',
+        cta: {
+          label: 'Start Free',
+          href: '#start-free'
+        }
+      }
+    ]
   },
   {
     slug: 'cleaning-legacy-list-before-migrating',
@@ -285,8 +317,40 @@ export const resources: ResourceItem[] = [
     summary: 'Review a structured pre-migration list hygiene and domain warm-up checklist for switching email providers smoothly.',
     publishedAt: '2026-12-01',
     readTime: '6 min read',
-    href: '/resources/case-studies',
-    isSample: true
+    isSample: true,
+    body: [
+      {
+        kind: 'h2',
+        id: 'pre-migration-hygiene',
+        text: 'Pre-migration list hygiene'
+      },
+      {
+        kind: 'p',
+        text: 'Before importing historical subscribers to a new sending domain, separating active openers from unengaged addresses protects sender reputation from day one.'
+      },
+      {
+        kind: 'h2',
+        id: 'warmup-sequence',
+        text: 'Phased domain warm-up'
+      },
+      {
+        kind: 'ul',
+        items: [
+          'Verify SPF, DKIM, and DMARC alignment prior to the first campaign batch.',
+          'Start sending with recently engaged subscribers before expanding volume.',
+          'Monitor bounce and complaint webhooks after each sending cohort.'
+        ]
+      },
+      {
+        kind: 'callout',
+        title: 'Migrate your email program cleanly',
+        text: 'Set up authenticated sending domains and automated engagement segments in minutes.',
+        cta: {
+          label: 'Start Free',
+          href: '#start-free'
+        }
+      }
+    ]
   },
   {
     slug: 'sales-and-support-shared-inbox',
@@ -296,16 +360,50 @@ export const resources: ResourceItem[] = [
     summary: 'Explore how teams route WhatsApp and Email replies together with assignment rules and AI-assisted context.',
     publishedAt: '2026-11-29',
     readTime: '5 min read',
-    href: '/resources/case-studies',
-    isSample: true
+    isSample: true,
+    body: [
+      {
+        kind: 'h2',
+        id: 'unified-routing',
+        text: 'Unified inbox routing'
+      },
+      {
+        kind: 'p',
+        text: 'Bringing WhatsApp inquiries and email replies into one shared conversation timeline prevents duplicate follow-ups and keeps order context visible to every agent.'
+      },
+      {
+        kind: 'h2',
+        id: 'team-handoff',
+        text: 'Automated triage and handoff'
+      },
+      {
+        kind: 'ul',
+        items: [
+          'Tag incoming conversations by intent such as pre-sales sizing or order status.',
+          'Assign billing or catalog questions directly to specialized team members.',
+          'Keep full campaign history alongside live two-way replies.'
+        ]
+      },
+      {
+        kind: 'callout',
+        title: 'Unify your customer conversations',
+        text: 'Manage Email and WhatsApp replies from one collaborative workspace.',
+        cta: {
+          label: 'Start Free',
+          href: '#start-free'
+        }
+      }
+    ]
   }
 ];
 
 export function getResourcePath(item: ResourceItem): string {
-  if (item.type === 'case-study') {
-    return item.href || '/resources/case-studies';
-  }
-  const segment = item.type === 'guide' ? 'guides' : 'videos';
+  const segment =
+    item.type === 'guide'
+      ? 'guides'
+      : item.type === 'video'
+        ? 'videos'
+        : 'case-studies';
   return `/resources/${segment}/${item.slug}`;
 }
 

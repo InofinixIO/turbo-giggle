@@ -1,7 +1,6 @@
 import React from 'react';
 import { ModalType } from '../types';
 import { FeatureDetailPage } from './FeatureDetailPage';
-import { SocialProofSection } from '../components/home/SocialProofSection';
 import { ResourcesHub } from '../components/resources/ResourcesHub';
 import { ResourceDetailPage } from './resources/ResourceDetailPage';
 import { getResource } from '../data/resourcesData';
@@ -23,18 +22,14 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({
     return <FeatureDetailPage slug="templates" onOpenModal={onOpenModal} />;
   }
 
-  // Route: /resources/case-studies
-  if (slug === 'case-studies' && !itemSlug) {
-    return (
-      <div className="pt-24 pb-20">
-        <SocialProofSection />
-      </div>
-    );
-  }
-
-  // Route: /resources/guides/:itemSlug or /resources/videos/:itemSlug
-  if ((slug === 'guides' || slug === 'videos') && itemSlug) {
-    const resourceType = slug === 'guides' ? 'guide' : 'video';
+  // Route: /resources/guides/:itemSlug, /resources/videos/:itemSlug, /resources/case-studies/:itemSlug
+  if ((slug === 'guides' || slug === 'videos' || slug === 'case-studies') && itemSlug) {
+    const resourceType =
+      slug === 'guides'
+        ? 'guide'
+        : slug === 'videos'
+          ? 'video'
+          : 'case-study';
     const item = getResource(resourceType, itemSlug);
     if (!item) {
       return <HomePage onOpenModal={onOpenModal} />;
@@ -48,10 +43,16 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({
     );
   }
 
-  // Route: /resources, /resources/guides, /resources/videos
-  if (slug === '' || slug === 'guides' || slug === 'videos') {
+  // Route: /resources, /resources/guides, /resources/videos, /resources/case-studies
+  if (slug === '' || slug === 'guides' || slug === 'videos' || slug === 'case-studies') {
     const activeFilter =
-      slug === 'guides' ? 'guide' : slug === 'videos' ? 'video' : 'all';
+      slug === 'guides'
+        ? 'guide'
+        : slug === 'videos'
+          ? 'video'
+          : slug === 'case-studies'
+            ? 'case-study'
+            : 'all';
     return <ResourcesHub activeFilter={activeFilter} onOpenModal={onOpenModal} />;
   }
 

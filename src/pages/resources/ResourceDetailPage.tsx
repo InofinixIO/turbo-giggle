@@ -8,7 +8,8 @@ import {
   ChevronUp,
   Clock,
   Play,
-  Sparkles
+  Sparkles,
+  TrendingUp
 } from 'lucide-react';
 import { ModalType } from '../../types';
 import {
@@ -22,7 +23,7 @@ import { ResourceLink } from '../../components/resources/ResourceLink';
 import { YouTubeLite } from '../../components/resources/YouTubeLite';
 
 interface ResourceDetailPageProps {
-  type: 'guide' | 'video';
+  type: 'guide' | 'video' | 'case-study';
   itemSlug: string;
   onOpenModal: (type: ModalType) => void;
 }
@@ -131,8 +132,18 @@ export const ResourceDetailPage: React.FC<ResourceDetailPageProps> = ({
     return null;
   }
 
-  const parentLabel = type === 'guide' ? 'Guides' : 'Videos';
-  const parentHref = type === 'guide' ? '/resources/guides' : '/resources/videos';
+  const parentLabel =
+    type === 'guide'
+      ? 'Guides'
+      : type === 'video'
+        ? 'Videos'
+        : 'Case studies';
+  const parentHref =
+    type === 'guide'
+      ? '/resources/guides'
+      : type === 'video'
+        ? '/resources/videos'
+        : '/resources/case-studies';
   const displayDate = item.updatedAt || item.publishedAt;
 
   const sidebarCta = (
@@ -423,9 +434,19 @@ export const ResourceDetailPage: React.FC<ResourceDetailPageProps> = ({
             <div className="max-w-[720px]">
               <header className="mb-8 pb-8 border-b border-slate-200">
                 <div className="flex flex-wrap items-center gap-2.5 mb-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
-                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Guide</span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${
+                      type === 'case-study'
+                        ? 'bg-violet-50 text-violet-700 border-violet-200'
+                        : 'bg-blue-50 text-blue-700 border-blue-200'
+                    }`}
+                  >
+                    {type === 'case-study' ? (
+                      <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    <span>{type === 'case-study' ? 'Case study' : 'Guide'}</span>
                   </span>
                   {item.isSample && (
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold">

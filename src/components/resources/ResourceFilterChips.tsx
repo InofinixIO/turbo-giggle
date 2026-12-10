@@ -1,13 +1,13 @@
 import React from 'react';
 import { ResourceLink } from './ResourceLink';
 
-export type HubFilter = 'all' | 'guide' | 'video';
+export type HubFilter = 'all' | 'guide' | 'video' | 'case-study';
 
 interface ResourceFilterChipsProps {
   activeFilter: HubFilter;
 }
 
-const FILTER_OPTIONS: { key: HubFilter | 'case-study'; label: string; href: string }[] = [
+const FILTER_OPTIONS: { key: HubFilter; label: string; href: string }[] = [
   { key: 'all', label: 'All', href: '/resources' },
   { key: 'guide', label: 'Guides', href: '/resources/guides' },
   { key: 'video', label: 'Videos', href: '/resources/videos' },

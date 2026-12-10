@@ -28,6 +28,12 @@ const HUB_COPY: Record<HubFilter, { badge: string; heading: string; description:
     heading: 'Video Tutorials & Product Walkthroughs',
     description:
       'Focused video sessions showing how to launch WhatsApp campaigns, build automation flows, and sync product catalogs.'
+  },
+  'case-study': {
+    badge: 'Customer Stories & Playbooks',
+    heading: 'Case Studies & Implementation Workflows',
+    description:
+      'Practical workflow breakdowns across WhatsApp reorders, email migrations, and unified shared inbox operations.'
   }
 };
 

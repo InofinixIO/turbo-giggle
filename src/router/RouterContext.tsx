@@ -191,8 +191,18 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {
 
       const cleanPath = path.split('?')[0].split('#')[0];
       const parts = cleanPath.split('/').filter(Boolean);
-      if (parts[0] === 'resources' && (parts[1] === 'guides' || parts[1] === 'videos') && parts[2] && parts.length === 3) {
-        const resourceType = parts[1] === 'guides' ? 'guide' : 'video';
+      if (
+        parts[0] === 'resources' &&
+        (parts[1] === 'guides' || parts[1] === 'videos' || parts[1] === 'case-studies') &&
+        parts[2] &&
+        parts.length === 3
+      ) {
+        const resourceType =
+          parts[1] === 'guides'
+            ? 'guide'
+            : parts[1] === 'videos'
+              ? 'video'
+              : 'case-study';
         const item = getResource(resourceType, parts[2]);
         if (item) {
           return {

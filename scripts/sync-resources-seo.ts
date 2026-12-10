@@ -11,7 +11,9 @@ const BASE_URL = 'https://cocoonmail.com';
 const TODAY = '2026-12-10';
 
 const publishedItems = resources.filter(
-  (item) => !item.isSample && (item.type === 'guide' || item.type === 'video')
+  (item) =>
+    !item.isSample &&
+    (item.type === 'guide' || item.type === 'video' || item.type === 'case-study')
 );
 
 function buildSitemapResourcesBlock(): string {
