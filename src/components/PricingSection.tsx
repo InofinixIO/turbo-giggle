@@ -152,7 +152,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 onClick={onOpenStartFree}
                 className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer"
               >
-                Start Free 14-Day Trial
+                Start Free
               </button>
             </div>
           </div>

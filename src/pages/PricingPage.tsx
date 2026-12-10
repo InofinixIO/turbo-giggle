@@ -18,6 +18,19 @@ import {
 } from 'lucide-react';
 import { ModalType } from '../types';
 import { useRouter } from '../router/RouterContext';
+import {
+  PlanId,
+  CalcPlanId,
+  BillingInterval,
+  Currency,
+  ApiPlanDto,
+  ApiPricingResponse,
+  INITIAL_INR_DATA,
+  INITIAL_USD_DATA,
+  detectDefaultCurrency,
+  getPlanFeatures,
+  usePricingData
+} from '../data/pricingData';
 
 // Animated Price Component with smooth popLayout slide & blur transition
 interface AnimatedPriceProps {
@@ -68,389 +81,6 @@ interface PricingPageProps {
   onOpenModal: (type: ModalType) => void;
 }
 
-type PlanId = 'free' | 'starter' | 'growth' | 'pro' | 'enterprise';
-type CalcPlanId = 'free' | 'starter' | 'growth' | 'pro';
-type BillingInterval = 'monthly' | 'quarterly' | 'yearly';
-type Currency = 'USD' | 'INR';
-
-// API Interfaces
-interface ApiPlanPricingTier {
-  payable: number;
-  effective_monthly: number;
-  discount_percentage: number;
-  billing_months?: number;
-  formatted: string;
-}
-
-interface ApiPlanDto {
-  name: string;
-  slug: PlanId;
-  visible?: boolean;
-  description: string;
-  is_custom: boolean;
-  limits: {
-    users: number | string;
-    contacts: number | string;
-    domains: number | string;
-    sender_emails?: number | string;
-  };
-  allowances: {
-    emails_per_month: number | string;
-    whatsapp_included: {
-      type: string;
-      amount?: number;
-      count?: number;
-      currency?: string;
-      is_one_time?: boolean;
-      validity_days?: number;
-      destination?: string;
-      description: string;
-    };
-  };
-  pricing: {
-    monthly: ApiPlanPricingTier | null;
-    quarterly: ApiPlanPricingTier | null;
-    yearly: ApiPlanPricingTier | null;
-    is_custom?: boolean;
-    contact_sales?: boolean;
-  };
-}
-
-interface ApiEmailPackDto {
-  credits: number;
-  price: number;
-  currency: string;
-  formatted_price: string;
-  validity_months: number;
-}
-
-interface ApiAddonDto {
-  addon_key: string;
-  name: string;
-  description: string;
-  price: number;
-  currency: string;
-  billing_interval: string;
-  unit: string;
-  applicable_plan: string | null;
-  formatted_price: string;
-}
-
-interface ApiWhatsAppRateDto {
-  feature_type: string;
-  category: string;
-  rate_per_message: number;
-  currency: string;
-  description: string;
-}
-
-interface ApiRulesDto {
-  free_service_messages_monthly: number;
-  inbound_messages_free: boolean;
-  email_pack_validity_months: number;
-  free_whatsapp_bonus_validity_days: number;
-}
-
-interface ApiPricingResponse {
-  currency: string;
-  currency_symbol: string;
-  discounts: {
-    quarterly_percentage: number;
-    yearly_percentage: number;
-  };
-  plans: ApiPlanDto[];
-  email_packs: ApiEmailPackDto[];
-  addons: ApiAddonDto[];
-  whatsapp_rate_card: ApiWhatsAppRateDto[];
-  rules: ApiRulesDto;
-}
-
-// Fallback initial data for INR
-const INITIAL_INR_DATA: ApiPricingResponse = {
-  currency: "INR",
-  currency_symbol: "₹",
-  discounts: { quarterly_percentage: 5, yearly_percentage: 10 },
-  plans: [
-    {
-      name: "Free",
-      slug: "free",
-      visible: true,
-      description: "Try for free. No credit card required",
-      is_custom: false,
-      limits: { users: 1, contacts: 500, domains: 1, sender_emails: 1 },
-      allowances: {
-        emails_per_month: 500,
-        whatsapp_included: {
-          type: "credit",
-          amount: 50,
-          currency: "INR",
-          is_one_time: true,
-          validity_days: 90,
-          description: "Free WhatsApp ₹50 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "₹0/month" },
-        quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "₹0/quarter (₹0/mo)" },
-        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "₹0/year (₹0/mo)" }
-      }
-    },
-    {
-      name: "Starter",
-      slug: "starter",
-      visible: true,
-      description: "Start your journey",
-      is_custom: false,
-      limits: { users: 1, contacts: 2500, domains: 1, sender_emails: 2 },
-      allowances: {
-        emails_per_month: 1000,
-        whatsapp_included: {
-          type: "credit",
-          amount: 100,
-          currency: "INR",
-          is_one_time: false,
-          description: "Free WhatsApp ₹100 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 1499, effective_monthly: 1499, discount_percentage: 0, formatted: "₹1,499/month" },
-        quarterly: { payable: 4272, effective_monthly: 1424, discount_percentage: 5, billing_months: 3, formatted: "₹4,272/quarter (₹1,424/mo)" },
-        yearly: { payable: 16188, effective_monthly: 1349, discount_percentage: 10, billing_months: 12, formatted: "₹16,188/year (₹1,349/mo)" }
-      }
-    },
-    {
-      name: "Growth",
-      slug: "growth",
-      visible: true,
-      description: "Boost your business",
-      is_custom: false,
-      limits: { users: 2, contacts: 10000, domains: 3, sender_emails: 5 },
-      allowances: {
-        emails_per_month: 15000,
-        whatsapp_included: {
-          type: "credit",
-          amount: 500,
-          currency: "INR",
-          is_one_time: false,
-          description: "Free WhatsApp ₹500 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 3999, effective_monthly: 3999, discount_percentage: 0, formatted: "₹3,999/month" },
-        quarterly: { payable: 11397, effective_monthly: 3799, discount_percentage: 5, billing_months: 3, formatted: "₹11,397/quarter (₹3,799/mo)" },
-        yearly: { payable: 43188, effective_monthly: 3599, discount_percentage: 10, billing_months: 12, formatted: "₹43,188/year (₹3,599/mo)" }
-      }
-    },
-    {
-      name: "Pro",
-      slug: "pro",
-      visible: true,
-      description: "Grow your business",
-      is_custom: false,
-      limits: { users: 4, contacts: 50000, domains: 10, sender_emails: 15 },
-      allowances: {
-        emails_per_month: 50000,
-        whatsapp_included: {
-          type: "credit",
-          amount: 1000,
-          currency: "INR",
-          is_one_time: false,
-          description: "Free WhatsApp ₹1,000 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 7999, effective_monthly: 7999, discount_percentage: 0, formatted: "₹7,999/month" },
-        quarterly: { payable: 22797, effective_monthly: 7599, discount_percentage: 5, billing_months: 3, formatted: "₹22,797/quarter (₹7,599/mo)" },
-        yearly: { payable: 86388, effective_monthly: 7199, discount_percentage: 10, billing_months: 12, formatted: "₹86,388/year (₹7,199/mo)" }
-      }
-    },
-    {
-      name: "Enterprise",
-      slug: "enterprise",
-      visible: true,
-      description: "High volume, custom terms",
-      is_custom: true,
-      limits: { users: "unlimited", contacts: "custom", domains: "unlimited", sender_emails: "unlimited" },
-      allowances: {
-        emails_per_month: "custom",
-        whatsapp_included: {
-          type: "custom",
-          is_one_time: false,
-          description: "Custom per contract"
-        }
-      },
-      pricing: { is_custom: true, contact_sales: true, monthly: null, quarterly: null, yearly: null }
-    }
-  ],
-  email_packs: [
-    { credits: 10000, price: 1200.0, currency: "INR", formatted_price: "₹1,200", validity_months: 12 },
-    { credits: 50000, price: 5000.0, currency: "INR", formatted_price: "₹5,000", validity_months: 12 },
-    { credits: 100000, price: 8000.0, currency: "INR", formatted_price: "₹8,000", validity_months: 12 },
-    { credits: 500000, price: 30000.0, currency: "INR", formatted_price: "₹30,000", validity_months: 12 }
-  ],
-  addons: [
-    // { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 300.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹300" },
-    // { addon_key: "EXTRA_CONTACTS_10K", name: "Extra 10,000 Contacts", description: "Increase workspace contact limit by 10,000", price: 500.0, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹500" },
-    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 200, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹200" },
-    { addon_key: "SENDING_EMAIL", name: "Additional Sending Emails", description: "Add 1 additional sender email address", price: 150, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹150" },
-    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 999, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "₹999" },
-    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 4000, currency: "INR", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "₹4,000" }
-    // { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.1, currency: "INR", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "₹0.10" }
-  ],
-  whatsapp_rate_card: [
-    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.98, currency: "INR", description: "WhatsApp Marketing conversation (1 credit per conversation)" },
-    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.25, currency: "INR", description: "WhatsApp Utility message (1 credit per message)" },
-    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Authentication OTP (1 credit per OTP)" },
-    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.15, currency: "INR", description: "WhatsApp Service/Inbound conversation" }
-  ],
-  rules: {
-    free_service_messages_monthly: 1000,
-    inbound_messages_free: true,
-    email_pack_validity_months: 12,
-    free_whatsapp_bonus_validity_days: 90
-  }
-};
-
-// Fallback initial data for USD
-const INITIAL_USD_DATA: ApiPricingResponse = {
-  currency: "USD",
-  currency_symbol: "$",
-  discounts: { quarterly_percentage: 5, yearly_percentage: 10 },
-  plans: [
-    {
-      name: "Free",
-      slug: "free",
-      description: "Try for free. No credit card required",
-      is_custom: false,
-      limits: { users: 1, contacts: 500, domains: "Shared only" },
-      allowances: {
-        emails_per_month: 500,
-        whatsapp_included: {
-          type: "credit",
-          amount: 1.0,
-          currency: "USD",
-          is_one_time: true,
-          validity_days: 90,
-          description: "WhatsApp $1 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 0, effective_monthly: 0, discount_percentage: 0, formatted: "$0/month" },
-        quarterly: { payable: 0, effective_monthly: 0, discount_percentage: 5, billing_months: 3, formatted: "$0/quarter ($0/mo)" },
-        yearly: { payable: 0, effective_monthly: 0, discount_percentage: 10, billing_months: 12, formatted: "$0/year ($0/mo)" }
-      }
-    },
-    {
-      name: "Starter",
-      slug: "starter",
-      description: "Start your journey",
-      is_custom: false,
-      limits: { users: 1, contacts: 2500, domains: 1 },
-      allowances: {
-        emails_per_month: 1000,
-        whatsapp_included: {
-          type: "credit",
-          amount: 2.0,
-          currency: "USD",
-          is_one_time: false,
-          description: "WhatsApp $2 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 45, effective_monthly: 45, discount_percentage: 0, formatted: "$45/month" },
-        quarterly: { payable: 129, effective_monthly: 43, discount_percentage: 5, billing_months: 3, formatted: "$129/quarter ($43/mo)" },
-        yearly: { payable: 492, effective_monthly: 41, discount_percentage: 10, billing_months: 12, formatted: "$492/year ($41/mo)" }
-      }
-    },
-    {
-      name: "Growth",
-      slug: "growth",
-      description: "Boost your business",
-      is_custom: false,
-      limits: { users: 2, contacts: 10000, domains: 3 },
-      allowances: {
-        emails_per_month: 15000,
-        whatsapp_included: {
-          type: "credit",
-          amount: 10.0,
-          currency: "USD",
-          is_one_time: false,
-          description: "WhatsApp $10 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 99, effective_monthly: 99, discount_percentage: 0, formatted: "$99/month" },
-        quarterly: { payable: 282, effective_monthly: 94, discount_percentage: 5, billing_months: 3, formatted: "$282/quarter ($94/mo)" },
-        yearly: { payable: 1068, effective_monthly: 89, discount_percentage: 10, billing_months: 12, formatted: "$1,068/year ($89/mo)" }
-      }
-    },
-    {
-      name: "Pro",
-      slug: "pro",
-      description: "Grow your business",
-      is_custom: false,
-      limits: { users: 4, contacts: 50000, domains: 10 },
-      allowances: {
-        emails_per_month: 50000,
-        whatsapp_included: {
-          type: "credit",
-          amount: 20.0,
-          currency: "USD",
-          is_one_time: false,
-          description: "WhatsApp $20 credit"
-        }
-      },
-      pricing: {
-        monthly: { payable: 299, effective_monthly: 299, discount_percentage: 0, formatted: "$299/month" },
-        quarterly: { payable: 852, effective_monthly: 284, discount_percentage: 5, billing_months: 3, formatted: "$852/quarter ($284/mo)" },
-        yearly: { payable: 3228, effective_monthly: 269, discount_percentage: 10, billing_months: 12, formatted: "$3,228/year ($269/mo)" }
-      }
-    },
-    {
-      name: "Enterprise",
-      slug: "enterprise",
-      description: "High volume, custom terms",
-      is_custom: true,
-      limits: { users: "unlimited", contacts: "custom", domains: "unlimited" },
-      allowances: {
-        emails_per_month: "custom",
-        whatsapp_included: {
-          type: "custom",
-          is_one_time: false,
-          description: "Custom per contract"
-        }
-      },
-      pricing: { is_custom: true, contact_sales: true, monthly: null, quarterly: null, yearly: null }
-    }
-  ],
-  email_packs: [
-    { credits: 10000, price: 20.0, currency: "USD", formatted_price: "$20", validity_months: 12 },
-    { credits: 50000, price: 80.0, currency: "USD", formatted_price: "$80", validity_months: 12 },
-    { credits: 100000, price: 120.0, currency: "USD", formatted_price: "$120", validity_months: 12 },
-    { credits: 500000, price: 450.0, currency: "USD", formatted_price: "$450", validity_months: 12 }
-  ],
-  addons: [
-    { addon_key: "EXTRA_DOMAIN", name: "Custom Sending Domain", description: "Add 1 additional email sending domain with custom DNS & tracking", price: 5.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$5" },
-    // { addon_key: "EXTRA_CONTACTS_10K", name: "Extra 10,000 Contacts", description: "Increase workspace contact limit by 10,000", price: 10.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$10" },
-    { addon_key: "EXTRA_USER", name: "Extra Team Member", description: "Add 1 additional team member to your workspace", price: 8.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$8" },
-    { addon_key: "ADS_MANAGER_GROWTH", name: "Ads Manager on Growth plan", description: "Full access to Ads Manager on the Growth plan", price: 25.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: "Growth", formatted_price: "$25" },
-    { addon_key: "DEDICATED_IP", name: "Dedicated Sending IP", description: "Exclusive IP address for custom email sending reputation", price: 60.0, currency: "USD", billing_interval: "MONTHLY", unit: "per month", applicable_plan: null, formatted_price: "$60" },
-    { addon_key: "EMAIL_VERIFICATION", name: "Email Verification", description: "Verify email addresses before sending", price: 0.0, currency: "USD", billing_interval: "MONTHLY", unit: "per check", applicable_plan: null, formatted_price: "$0.00" }
-  ],
-  whatsapp_rate_card: [
-    { feature_type: "WHATSAPP_MARKETING", category: "marketing", rate_per_message: 0.01, currency: "USD", description: "WhatsApp Marketing conversation" },
-    { feature_type: "WHATSAPP_UTILITY", category: "utility", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Utility message" },
-    { feature_type: "WHATSAPP_AUTHENTICATION", category: "authentication", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Authentication OTP" },
-    { feature_type: "WHATSAPP_SERVICE", category: "service", rate_per_message: 0.0047, currency: "USD", description: "WhatsApp Service  replies (after 1,000 free a month)" }
-  ],
-  rules: {
-    free_service_messages_monthly: 1000,
-    inbound_messages_free: true,
-    email_pack_validity_months: 12,
-    free_whatsapp_bonus_validity_days: 90
-  }
-};
-
 export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
   const validPlans: PlanId[] = ['free', 'starter', 'growth', 'pro', 'enterprise'];
 
@@ -471,34 +101,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
   });
 
   // Currency state - default auto-detects non-Indian users as USD
-  const [currency, setCurrency] = useState<Currency>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search);
-        const currParam = params.get('currency')?.toUpperCase();
-        if (currParam === 'USD' || currParam === 'INR') {
-          return currParam as Currency;
-        }
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        if (tz.toLowerCase().includes('kolkata') || tz.toLowerCase().includes('calcutta') || tz.toLowerCase().includes('india')) {
-          return 'INR';
-        }
-        const lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-        if (lang.toLowerCase().includes('in')) {
-          return 'INR';
-        }
-      }
-    } catch {
-      // fallback
-    }
-    return 'USD';
-  });
+  const [currency, setCurrency] = useState<Currency>(detectDefaultCurrency);
 
-  // API State
-  const [apiData, setApiData] = useState<ApiPricingResponse>(() =>
-    currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA
-  );
-  const [isLoadingApi, setIsLoadingApi] = useState<boolean>(false);
+  // API State (fetches live API; uses static fallback only if API fails)
+  const { data: rawApiData, isLoading: isLoadingApi } = usePricingData(currency);
+  const apiData: ApiPricingResponse = rawApiData ?? (currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA);
 
   // User Interactive State
   const [billingInterval, setBillingInterval] = useState<BillingInterval>(() => {
@@ -614,104 +221,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
     updateUrlQueryParams({ plan: selectedPlan, currency, billing: newBilling });
   };
 
-  // Fetch Pricing Data from API: https://api.sit.onedigilta.in/api/pricing with full offline fallback
-  useEffect(() => {
-    const controller = new AbortController();
-    const fetchPricing = async () => {
-      setIsLoadingApi(true);
-      try {
-        const url = `https://api.sit.onedigilta.in111/api/pricing?currency=${currency}`;
-        const response = await fetch(url, { signal: controller.signal });
-        if (response.ok) {
-          const rawData = await response.json();
-          // Support both direct object and wrapped { data: ... }
-          const data: ApiPricingResponse = (rawData && rawData.plans && Array.isArray(rawData.plans))
-            ? rawData
-            : (rawData && rawData.data && Array.isArray(rawData.data.plans))
-              ? rawData.data
-              : null;
-
-          if (data && data.plans && Array.isArray(data.plans)) {
-            // Commented out hardcoded plan limit overrides so API plan limits are used dynamically:
-            // const freePlan = data.plans.find(p => p.slug === 'free');
-            // if (freePlan) {
-            //   freePlan.limits.domains = 'Shared only';
-            // }
-            // const starterPlan = data.plans.find(p => p.slug === 'starter');
-            // if (starterPlan) {
-            //   starterPlan.limits.domains = 1;
-            // }
-            // const growthPlan = data.plans.find(p => p.slug === 'growth');
-            // if (growthPlan) {
-            //   growthPlan.limits.users = 2;
-            //   growthPlan.limits.domains = 3;
-            // }
-            // const proPlan = data.plans.find(p => p.slug === 'pro');
-            // if (proPlan) {
-            //   proPlan.limits.users = 4;
-            //   proPlan.limits.domains = 10;
-            // }
-            // const enterprisePlan = data.plans.find(p => p.slug === 'enterprise');
-            // if (enterprisePlan) {
-            //   enterprisePlan.limits.users = 'unlimited';
-            //   enterprisePlan.limits.domains = 'unlimited';
-            // }
-
-            // Use mock data for whatsapp_rate_card instead of API whatsapp_rate_card
-            data.whatsapp_rate_card =
-              data.currency === 'USD' || currency === 'USD'
-                ? INITIAL_USD_DATA.whatsapp_rate_card
-                : INITIAL_INR_DATA.whatsapp_rate_card;
-
-            // Commented out hardcoded addon injection/override so API addons are rendered as-is:
-            // const extraDomainAddon: ApiAddonDto = {
-            //   addon_key: "EXTRA_DOMAIN",
-            //   name: "Custom Sending Domain",
-            //   description: "Add 1 additional email sending domain with custom DNS & tracking",
-            //   price: (data.currency === 'USD' || currency === 'USD') ? 5.0 : 300.0,
-            //   currency: (data.currency === 'USD' || currency === 'USD') ? 'USD' : 'INR',
-            //   billing_interval: "MONTHLY",
-            //   unit: "per month",
-            //   applicable_plan: null,
-            //   formatted_price: (data.currency === 'USD' || currency === 'USD') ? '$5' : '₹300'
-            // };
-            // if (data.addons) {
-            //   if (!data.addons.some(a => a.addon_key === 'EXTRA_DOMAIN')) {
-            //     data.addons = [extraDomainAddon, ...data.addons];
-            //   }
-            //   data.addons = data.addons.map(addon => {
-            //     if (addon.addon_key === 'EXTRA_USER') {
-            //       return { ...addon, name: 'Extra Team Member' };
-            //     }
-            //     return addon;
-            //   });
-            // }
-
-            setApiData(data);
-            return;
-          }
-        }
-        // Fallback to static data if API response is not ok
-        setApiData(currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA);
-      } catch (err: any) {
-        if (err.name === 'AbortError') {
-          // Do not overwrite state if request was aborted
-          return;
-        }
-        console.warn('Pricing API fetch failed, using fallback:', err);
-        // Fallback to static data on network error, CORS, or timeout
-        setApiData(currency === 'USD' ? INITIAL_USD_DATA : INITIAL_INR_DATA);
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoadingApi(false);
-        }
-      }
-    };
-
-    fetchPricing();
-    return () => controller.abort();
-  }, [currency]);
-
   // Read rates from API response
   const waMarketingRate = useMemo(() => {
     const item = apiData.whatsapp_rate_card.find(r => r.category === 'marketing' || r.feature_type === 'WHATSAPP_MARKETING');
@@ -809,54 +318,6 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
       return plan.allowances.emails_per_month;
     }
     return slug === 'free' ? 500 : slug === 'starter' ? 1000 : slug === 'growth' ? 15000 : 50000;
-  };
-
-  // Plan Features List builder
-  const getPlanFeatures = (plan: ApiPlanDto): string[] => {
-    const features: string[] = [];
-    const emailsCount = typeof plan.allowances.emails_per_month === 'number'
-      ? `Free ${num(plan.allowances.emails_per_month)} emails included`
-      : 'Custom email quota';
-    features.push(emailsCount);
-
-    if (plan.allowances.whatsapp_included.description) {
-      features.push(plan.allowances.whatsapp_included.description);
-    }
-
-    if (typeof plan.limits.contacts === 'number') {
-      features.push(`${num(plan.limits.contacts)} contacts`);
-    } else {
-      features.push('Custom contact limits');
-    }
-
-    if (typeof plan.limits.users === 'number') {
-      features.push(`${plan.limits.users} Team Member${plan.limits.users > 1 ? 's' : ''}`);
-    } else {
-      features.push(`${formatLimitValue(plan.limits.users, 'Unlimited')} Team Members`);
-    }
-
-    const formatCountFeature = (val: number | string | undefined, singular: string, plural: string) => {
-      if (typeof val === 'number') return `${num(val)} ${val === 1 ? singular : plural}`;
-      if (val) return `${formatLimitValue(val)} ${plural}`;
-      return null;
-    };
-
-    const mailboxFeature = formatCountFeature(plan.limits.sender_emails, 'Mailbox', 'Mailboxes');
-    if (mailboxFeature) features.push(mailboxFeature);
-
-    if (plan.slug === 'free') {
-      features.push('Email & WhatsApp campaigns', 'Shared WhatsApp inbox', '1 signup form');
-    } else if (plan.slug === 'starter') {
-      features.push('Everything in Free', 'Basic segments & reports', '1 drip sequence', '1 chatbot');
-    } else if (plan.slug === 'growth') {
-      features.push('Custom tracking domain', 'Everything in Starter', '5 cross-channel workflows', '10 drip sequences, 5 chatbots', 'Commerce: products, inventory, orders', 'API access');
-    } else if (plan.slug === 'pro') {
-      features.push('Custom tracking domain', 'Everything in Growth', 'Ads Manager & lead forms', 'Unlimited workflows & chatbots', 'Priority support');
-    } else if (plan.slug === 'enterprise') {
-      features.push('Custom tracking domain', 'Negotiated WhatsApp rates', 'Dedicated account manager', 'Custom onboarding & SLA');
-    }
-
-    return features;
   };
 
   // Handle URL deep linking (e.g. ?plan=growth&emails=60000&mkt=8000&util=3000&billing=quarterly&currency=USD#calculator)
@@ -1291,13 +752,36 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
 
       {/* Plans Section */}
       <section id="plans" className="scroll-mt-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        {isLoadingApi || !rawApiData ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 items-stretch" aria-busy="true" aria-label="Loading pricing plans">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="bg-white rounded-2xl p-6 border border-zinc-200 animate-pulse flex flex-col justify-between min-h-[460px]">
+                <div className="space-y-4">
+                  <div className="h-5 w-24 bg-zinc-200 rounded" />
+                  <div className="h-4 w-36 bg-zinc-100 rounded" />
+                  <div className="pt-2 border-t border-zinc-100 space-y-2">
+                    <div className="h-9 w-28 bg-zinc-200 rounded" />
+                    <div className="h-3.5 w-32 bg-zinc-100 rounded" />
+                  </div>
+                  <div className="h-10 w-full bg-zinc-200 rounded-xl" />
+                  <div className="space-y-2 pt-2">
+                    {[0, 1, 2, 3, 4, 5].map((line) => (
+                      <div key={line} className="h-3 bg-zinc-100 rounded" />
+                    ))}
+                  </div>
+                </div>
+                <div className="h-4 w-full bg-zinc-100 rounded mt-4" />
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 items-stretch">
           {visiblePlans.map((plan) => {
             const isFeatured = plan.slug === 'growth';
             const isSelected = selectedPlan === plan.slug;
             const isHighlighted = highlightedPlan === plan.slug;
             const pricing = getPlanPricing(plan.slug);
-            const features = getPlanFeatures(plan);
+            const features = getPlanFeatures(plan, currency === 'USD' || apiData.currency === 'USD' ? 'USD' : 'INR');
 
             return (
               <article
@@ -1433,6 +917,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onOpenModal }) => {
             );
           })}
         </div>
+        )}
 
         <p className="mt-6 text-center text-xs text-zinc-500">
           {currency === 'USD'

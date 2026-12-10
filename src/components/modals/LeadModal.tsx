@@ -95,7 +95,7 @@ export const LeadModal: React.FC<LeadModalProps> = ({ type, onClose }) => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
-                  {isDemo ? 'Custom Live Demo' : '14-Day Full Access Trial'}
+                  {isDemo ? 'Custom Live Demo' : 'Get Started Free'}
                 </p>
                 <h3 className="text-xl font-bold text-slate-900">
                   {isDemo ? 'See Cocoonmail in action' : 'Start engaging customers today'}

@@ -53,9 +53,6 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOpenModal })
         {/* Micro-trust indicators */}
         <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-blue-200 font-medium">
           <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-300" /> 14-day free trial
-          </span>
-          <span className="flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-300" /> No credit card required
           </span>
           <span className="flex items-center gap-1.5">

@@ -69,7 +69,7 @@ export const StartFreeModal: React.FC<StartFreeModalProps> = ({ isOpen, onClose 
         {step === 1 && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-xl font-bold text-slate-900">Start your 14-day free trial</h3>
+              <h3 className="text-xl font-bold text-slate-900">Create your free account</h3>
               <p className="text-xs text-slate-500 mt-1">
                 Zero setup fees. Full access to Email, WhatsApp API, and AI Agents.
               </p>
@@ -235,7 +235,7 @@ export const StartFreeModal: React.FC<StartFreeModalProps> = ({ isOpen, onClose 
 
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 font-mono text-left space-y-1">
               <p>Workspace: {formData.companyName}.cocoonmail.com</p>
-              <p>Plan: Growth Tier (14-Day Full Sandbox)</p>
+              <p>Plan: Free Tier (Sandbox Ready)</p>
               <p>API Key: cm_live_{Math.random().toString(36).substring(2, 10)}</p>
             </div>
 

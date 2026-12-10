@@ -114,7 +114,6 @@ export const FeatureDetailPage: React.FC<FeatureDetailPageProps> = ({ slug, onOp
             </div>
 
             <div className="flex items-center justify-center gap-6 text-xs text-slate-500 font-medium">
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> 14-day free trial</span>
               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> No credit card needed</span>
               <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> Instant setup</span>
             </div>
@@ -431,7 +430,7 @@ export const FeatureDetailPage: React.FC<FeatureDetailPageProps> = ({ slug, onOp
             Ready to scale with {feature.name}?
           </h2>
           <p className="text-base text-blue-100 max-w-2xl mx-auto mb-8">
-            Start your 14-day free trial today. Connect in minutes with zero setup fees or long-term contracts.
+            Start for free today. Connect in minutes with zero setup fees or long-term contracts.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button

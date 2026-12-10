@@ -75,7 +75,6 @@ export const FinalCTASection: React.FC<FinalCTASectionProps> = ({
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-indigo-200 font-medium">
               <span>✓ No credit card required</span>
-              <span>✓ 14-day full feature trial</span>
               <span>✓ Official Meta BSP Setup in 5 minutes</span>
             </div>
 

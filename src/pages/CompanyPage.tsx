@@ -203,7 +203,7 @@ export const CompanyPage: React.FC<CompanyPageProps> = ({ slug, onOpenModal }) =
         <div className="p-8 bg-slate-900 text-white rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <h3 className="text-xl font-bold">Ready to modernize your customer engagement?</h3>
-            <p className="text-xs text-slate-400 mt-1">Get started with a 14-day free trial or speak with an architect.</p>
+            <p className="text-xs text-slate-400 mt-1">Get started for free or speak with an architect.</p>
           </div>
           <div className="flex gap-3">
             <button

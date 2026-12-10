@@ -178,7 +178,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       'Multi-agent shared team inbox',
       'Priority live chat support'
     ],
-    ctaLabel: 'Start 14-Day Free Trial'
+    ctaLabel: 'Start Free'
   },
   {
     id: 'scale',

@@ -80,7 +80,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal }) => {
 
           {/* Microcopy */}
           <p className="text-xs text-slate-400 mb-8">
-            No credit card required · 14-day free trial · Instant setup
+            No credit card required · Instant setup
           </p>
 
           {/* Feature Shortcuts Navigation */}

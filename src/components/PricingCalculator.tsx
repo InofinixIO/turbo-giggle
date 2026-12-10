@@ -203,7 +203,7 @@ export const PricingCalculator: React.FC<PricingCalculatorProps> = ({
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <span className="text-[11px] text-slate-400 text-center block mt-2">
-                    14-day free trial · No credit card required
+                    No credit card required
                   </span>
                 </div>
 
